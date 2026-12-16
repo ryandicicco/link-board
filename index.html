@@ -99,6 +99,11 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .alert .acts a svg{width:.95em;height:.95em;flex:none}
 .alert .acts:empty{display:none}
 .alertcard>button{width:100%;margin-top:12px}
+button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
+.iconbtn{width:44px;padding:0;display:inline-grid;place-items:center}
+.iconbtn .ico{width:21px;height:21px;margin:0}
+#settings .set{margin-top:0}
+#settings .alist{gap:0}
 .anote{font-weight:500;font-size:12px;opacity:.75}
 .chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:#3b2413}
 .note{font-size:12px;opacity:.75;margin:6px 0 0}
@@ -135,14 +140,22 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
     <div class="led leave" id="leave"></div>
 
     <div class="btns">
-      <button id="bHome" type="button">Home station</button>
-      <button id="bWork" type="button">Work station</button>
+      <button id="bHome" type="button">Home</button>
+      <button id="bWork" type="button">Work</button>
       <button id="bMode" type="button"></button>
       <button id="bAlerts" type="button" aria-haspopup="dialog">Alerts<span id="alertBadge" class="badge" hidden></span></button>
+      <button id="bSettings" class="iconbtn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
 
-    <details>
-      <summary>Settings</summary>
+  </section>
+</main>
+
+<a class="repo" href="https://github.com/ryandicicco/link-board" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+
+<div class="setup" id="settings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <div class="card alertcard">
+    <h2 id="settingsTitle">Settings</h2>
+    <div class="alist">
       <div class="set">
         <label>Home station<select id="sHome"></select></label>
         <label>Work station<select id="sWork"></select></label>
@@ -158,12 +171,10 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
       <div class="btns" style="margin-top:10px"><button id="bSetup" type="button">Run setup again</button><button id="bReset" type="button">Reset everything</button></div>
       <p class="note" id="resetNote" aria-live="polite"></p>
       <p class="note">Tap any station on the map to see its departures. "TEST" is the public demo key; if it ever gets rate limited, Sound Transit gives out free personal keys.</p>
-    </details>
-  </section>
-</main>
-
-<a class="repo" href="https://github.com/ryandicicco/link-board" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
-
+    </div>
+    <button type="button" id="settingsClose">Done</button>
+  </div>
+</div>
 <div class="setup" id="alerts" hidden role="dialog" aria-modal="true" aria-labelledby="alertsTitle">
   <div class="card alertcard">
     <h2 id="alertsTitle">Service alerts</h2>
@@ -566,10 +577,14 @@ $('bAlerts').onclick=()=>{$('alerts').hidden=false;lastAlertHtml='';renderAlerts
 $('alertList').addEventListener('click',e=>{const b=e.target.closest('.more');if(!b)return;const id=b.dataset.id,d=$('d-'+id);
   if(OPEN.has(id)){OPEN.delete(id);d.classList.add('clamp');b.textContent='Show more';b.setAttribute('aria-expanded','false')}else{OPEN.add(id);d.classList.remove('clamp');b.textContent='Show less';b.setAttribute('aria-expanded','true')}
   lastAlertHtml=''});
-$('alertsClose').onclick=()=>{$('alerts').hidden=true;$('bAlerts').focus()};
-$('alerts').addEventListener('click',e=>{if(e.target.id==='alerts')$('alerts').hidden=true});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('alerts').hidden)$('alerts').hidden=true});
-$('bSetup').onclick=()=>openSetup();
+$('alertsClose').onclick=()=>closePop('alerts');
+/* Popups: Alerts and Settings close on Done/Close, a tap outside, or Esc. The first-run setup card does not. */
+const closePop=id=>{if($(id).hidden)return;$(id).hidden=true;$(id==='alerts'?'bAlerts':'bSettings').focus()};
+for(const id of ['alerts','settings'])$(id).addEventListener('click',e=>{if(e.target.id===id)closePop(id)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closePop('alerts');closePop('settings')}});
+$('bSettings').onclick=()=>{$('settings').hidden=false;$('settingsClose').focus()};
+$('settingsClose').onclick=()=>closePop('settings');
+$('bSetup').onclick=()=>{$('settings').hidden=true;openSetup()};
 let resetArmed=null;
 $('bReset').onclick=()=>{
   if(!resetArmed){
