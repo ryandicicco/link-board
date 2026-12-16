@@ -251,7 +251,7 @@ let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{
 const save=()=>{try{localStorage.setItem('linkboard',JSON.stringify(S))}catch(e){}};
 
 /* ---------- map geometry ---------- */
-const TX=170,TOP=34,W=500,SBX=TX+190;
+const TX=170,TOP=34,W=500,SBX=TX+190,D=5.6; // D: how far the 1 and 2 Lines sit either side of the trunk center
 let ROW=15,ROW_OFF=18; // spread rows out when future stations are hidden so the map fills its space
 const P1={},P2={},Y={};
 const live=TRUNK.filter(s=>!s.p);
@@ -263,8 +263,8 @@ function layout(){
   const rows=S.future?TRUNK:live;
   ROW=S.future?15:ROW_OFF;
   rows.forEach((s,i)=>{s.y=TOP+i*ROW;Y[s.n]=s.y});
-  live.forEach(s=>P1[s.n]=[TX-4,s.y]);
-  live.slice(iLyn,iIDC+1).forEach(s=>P2[s.n]=[TX+4,s.y]);
+  live.forEach(s=>P1[s.n]=[TX-D,s.y]);
+  live.slice(iLyn,iIDC+1).forEach(s=>P2[s.n]=[TX+D,s.y]);
   yI=Y["Int'l Dist/Chinatown"];
   eastPts=[[TX+62,yI],[TX+126,yI],[SBX,yI]];
   for(let k=1;k<LINE2_EAST.length-2;k++)eastPts.push([SBX,yI-k*ROW]);
@@ -310,9 +310,17 @@ function drawMap(){
   s+=`<text class="area" x="${TX-30}" y="${Y['Mountlake Terrace']+4}" text-anchor="end">Seattle</text>`;
   s+=`${S.future?`<text class="area" x="${SBX-16}" y="${yI-88}" text-anchor="end">Bellevue</text>`:`<text class="area" x="${SBX+17}" y="${yI+ROW*2.2}">Bellevue</text>`}`;
   // channel the strips sit in
-  const chan=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2a1a0e" stroke-width="12" stroke-linejoin="round" stroke-linecap="square"/>`;
+  const chan=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2a1a0e" stroke-width="12" stroke-linejoin="round" stroke-linecap="butt"/>`;
+  // Rounded ends: one rounded cap per track end. Ends that sit side by side (both lines at Lynnwood) share a single cap so it reads as one shape.
+  const caps=(lines)=>{
+    const ends=[];for(const l of lines)for(const [e,p] of [[l[0],l[1]],[l[l.length-1],l[l.length-2]]]){const dx=e[0]-p[0],dy=e[1]-p[1],L=Math.hypot(dx,dy)||1;ends.push({e,u:[dx/L,dy/L]})}
+    const groups=[];for(const en of ends){const g=groups.find(g=>g[0].u[0]===en.u[0]&&g[0].u[1]===en.u[1]&&Math.hypot(g[0].e[0]-en.e[0],g[0].e[1]-en.e[1])<20);g?g.push(en):groups.push([en])}
+    return groups.map(g=>{const u=g[0].u,n=[-u[1],u[0]],o=g.map(x=>x.e[0]*n[0]+x.e[1]*n[1]),a=Math.min(...o)-6,b=Math.max(...o)+6,c=g[0].e[0]*u[0]+g[0].e[1]*u[1];
+      const cx=u[0]*c+n[0]*(a+b)/2,cy=u[1]*c+n[1]*(a+b)/2,ang=Math.atan2(u[1],u[0])*180/Math.PI;
+      return `<rect x="-6" y="${-(b-a)/2}" width="12" height="${b-a}" rx="5" fill="#2a1a0e" transform="translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`}).join('');
+  };
   const l1=live.map(t=>P1[t.n]),l2=[...live.slice(iLyn,iIDC+1).map(t=>P2[t.n]),...eastPts];
-  s+=`<g opacity=".85">${chan(l1)+chan(l2)}</g>`; // one merged shape, so the overlap doesn't show
+  s+=`<g opacity=".85">${chan(l1)+chan(l2)+caps([l1,l2])}</g>`; // one merged shape, so the overlap doesn't show
   // planned trunk ends
   if(S.future){
   const tN=TRUNK.filter((t,i)=>t.p&&i<TRUNK.indexOf(live[0])),tS=TRUNK.filter((t,i)=>t.p&&i>TRUNK.indexOf(live[live.length-1]));
@@ -346,10 +354,10 @@ function drawMap(){
   // trunk stations
   TRUNK.forEach(t=>{
     const isIDC=t.n==="Int'l Dist/Chinatown";
-    if(t.p){if(!S.future)return;const x=(Y[t.n]<live[0].y||Y[t.n]>live[live.length-1].y)?TX:TX-4;s+=stationDot(x,t.y,1)+label(TX,t.y,t.n,'right',1);return}
+    if(t.p){if(!S.future)return;const x=(Y[t.n]<live[0].y||Y[t.n]>live[live.length-1].y)?TX:TX-D;s+=stationDot(x,t.y,1)+label(TX,t.y,t.n,'right',1);return}
     s+=`<g class="hit" data-st="${esc(t.n)}"><rect x="${isIDC?TX-110:TX-10}" y="${t.y-7}" width="${isIDC?118:135}" height="14" fill="transparent"/>`;
-    s+=platFor(t.n,TX-9,t.y-2.3,P2[t.n]?18:9,4.6);
-    s+=label(isIDC?TX-4:TX+4,t.y,t.n,isIDC?'left':'right')+'</g>';
+    s+=P2[t.n]?platFor(t.n,TX-D-5,t.y-2.3,2*D+10,4.6):platFor(t.n,TX-D-4.5,t.y-2.3,9,4.6);
+    s+=label(isIDC?TX-D-1.5:TX+D+1.5,t.y,t.n,isIDC?'left':'right')+'</g>';
   });
   // 2 Line east
   LINE2_EAST.forEach((n,i)=>{
