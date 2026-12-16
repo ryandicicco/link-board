@@ -35,6 +35,8 @@ Your key and settings are saved in your own browser only. They are never part of
 | Clock | 12-hour or 24-hour |
 | OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
 
+At the bottom of Settings, **Run setup again** reopens the setup card with your current choices, and **Reset everything** clears all saved settings on that device (API key included) and starts over like a new visitor. Reset needs a second tap to confirm.
+
 You can also tap any station on the map to see its departures.
 
 ## Editing the map

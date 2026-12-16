@@ -125,6 +125,8 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
         <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
       </div>
+      <div class="btns" style="margin-top:10px"><button id="bSetup" type="button">Run setup again</button><button id="bReset" type="button">Reset everything</button></div>
+      <p class="note" id="resetNote" aria-live="polite"></p>
       <p class="note">Tap any station on the map to see its departures. "TEST" is the public demo key; if it ever gets rate limited, Sound Transit gives out free personal keys.</p>
     </details>
   </section>
@@ -472,6 +474,16 @@ $('wWork').oninput=e=>{S.wWork=Math.max(0,+e.target.value||0);save();render()};
 $('key').onchange=e=>{S.key=e.target.value.trim()||'TEST';save();refreshSoon()};
 $('scHome').oninput=e=>{S.sHome=Math.max(0,+e.target.value||0);save();render()};
 $('scWork').oninput=e=>{S.sWork=Math.max(0,+e.target.value||0);save();render()};
+/* Setup / reset controls. Reset clears everything this board saved in the browser, API key included. */
+$('bSetup').onclick=()=>openSetup();
+let resetArmed=null;
+$('bReset').onclick=()=>{
+  if(!resetArmed){
+    $('bReset').textContent='Tap again to reset';$('resetNote').textContent='This clears your stations, travel times and API key on this device.';
+    resetArmed=setTimeout(()=>{resetArmed=null;$('bReset').textContent='Reset everything';$('resetNote').textContent=''},4000);return;
+  }
+  clearTimeout(resetArmed);try{localStorage.removeItem('linkboard')}catch(e){}location.reload();
+};
 $('fut').checked=!!S.future;
 /* Keep screen awake (Screen Wake Lock API). Browsers drop the lock when the tab is hidden, so it is taken again on return. */
 let wakeLockObj=null;
