@@ -91,7 +91,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .alert .more[hidden]{display:none}
 .alert .acts{display:flex;gap:18px;align-items:center;margin-top:6px;line-height:1.2}
 .alert .acts a{display:inline-flex;align-items:center;gap:3px;font:700 13px/1.2 Overpass,sans-serif;color:#7a3d00;text-decoration:underline;text-underline-offset:2px;padding:4px 0}
-.alert .acts a::after{content:'↗';text-decoration:none;display:inline-block}
+.alert .acts a svg{width:.95em;height:.95em;flex:none}
 .alert .acts:empty{display:none}
 .alertcard>button{width:100%;margin-top:12px}
 .anote{font-weight:500;font-size:12px;opacity:.75}
@@ -410,7 +410,7 @@ function renderAlerts(){
   const card=(a,cls,id)=>{
     const bul=[...a.lines].sort().map(l=>`<span class="bul b${esc(l)}" role="img" aria-label="${esc(l)} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${esc(l)}</text></svg></span>`).join('');
     const where=[...a.stops].slice(0,4).map(esc).join(', ');
-    const link=/^https:\/\//.test(a.url)?`<a href="${esc(a.url)}" target="_blank" rel="noopener">More info</a>`:'';
+    const link=/^https:\/\//.test(a.url)?`<a href="${esc(a.url)}" target="_blank" rel="noopener">More info<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2.5h4v4M13.5 2.5 7 9"/><path d="M12 9.5v3a1 1 0 0 1-1 1H3.5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h3"/></svg></a>`:'';
     return `<div class="alert ${cls}"><b>${esc(a.sum||'Service alert')}</b><div class="meta">${bul}${where?`<span>${where}</span>`:''}${a.end?`<span>· until ${esc(fmt(a.end))}</span>`:''}</div>${a.desc&&a.desc!==a.sum?`<p class="desc${OPEN.has(id)?'':' clamp'}" id="d-${esc(id)}">${esc(a.desc)}</p>`:''}<div class="acts">${a.desc&&a.desc!==a.sum?`<button type="button" class="more" data-id="${esc(id)}" aria-controls="d-${esc(id)}" aria-expanded="${OPEN.has(id)}" hidden>${OPEN.has(id)?'Show less':'Show more'}</button>`:''}${link}</div></div>`;
   };
   const html=(major.length?major.map(a=>card(a,'',a.id)).join(''):`<p>${alertsChecked?'No alerts affecting 1 or 2 Line travel right now.':'Checking for alerts…'}</p>`)+(minor.length?`<h3>Other notices</h3>`+minor.map(a=>card(a,'minor',a.id)).join(''):'');
