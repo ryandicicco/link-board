@@ -57,6 +57,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 .set label{display:grid;gap:4px;font-weight:700;font-size:13px}
 .set .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
+.anote{font-weight:500;font-size:12px;opacity:.75}
 .chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:#3b2413}
 .note{font-size:12px;opacity:.75;margin:6px 0 0}
 .mapwrap svg{width:100%;height:auto;display:block}
@@ -107,6 +108,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
         <label>Scooter to home station (min)<input id="scHome" type="number" min="0" max="60" inputmode="numeric"></label>
         <label>Scooter to work station (min)<input id="scWork" type="number" min="0" max="60" inputmode="numeric"></label>
         <label class="chk"><input id="fut" type="checkbox"> Show future lines and stations</label>
+        <label class="chk"><input id="awake" type="checkbox"> Keep screen awake <span id="awakeNote" class="anote"></span></label>
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
         <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
       </div>
@@ -158,7 +160,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 
 /* ---------- settings ---------- */
-const DEF={future:false,home:'Westlake',work:'Northgate',wHome:8,wWork:10,sHome:3,sWork:4,mode:'scooter',h12:false,key:'TEST',view:'Westlake'};
+const DEF={awake:false,future:false,home:'Westlake',work:'Northgate',wHome:8,wWork:10,sHome:3,sWork:4,mode:'scooter',h12:false,key:'TEST',view:'Westlake'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem('linkboard',JSON.stringify(S))}catch(e){}};
 
@@ -441,6 +443,24 @@ $('key').onchange=e=>{S.key=e.target.value.trim()||'TEST';save();refreshSoon()};
 $('scHome').oninput=e=>{S.sHome=Math.max(0,+e.target.value||0);save();render()};
 $('scWork').oninput=e=>{S.sWork=Math.max(0,+e.target.value||0);save();render()};
 $('fut').checked=!!S.future;
+/* Keep screen awake (Screen Wake Lock API). Browsers drop the lock when the tab is hidden, so it is taken again on return. */
+let wakeLockObj=null;
+const awakeNote=t=>{$('awakeNote').textContent=t?`(${t})`:''};
+async function wake(){
+  if(!S.awake){awakeNote('');return}
+  if(!('wakeLock' in navigator)){awakeNote(location.protocol==='file:'?'works on the web link, not a local file':'not supported in this browser');return}
+  if(document.hidden||wakeLockObj)return;
+  try{
+    wakeLockObj=await navigator.wakeLock.request('screen');awakeNote('on');
+    wakeLockObj.addEventListener('release',()=>{wakeLockObj=null;if(S.awake)awakeNote(document.hidden?'':'tap the board to turn back on')});
+  }catch(e){wakeLockObj=null;awakeNote('tap the board to turn on')}
+}
+async function sleepOK(){if(wakeLockObj){try{await wakeLockObj.release()}catch(e){}wakeLockObj=null}awakeNote('')}
+$('awake').checked=!!S.awake;
+$('awake').onchange=e=>{S.awake=e.target.checked;save();S.awake?wake():sleepOK()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
+addEventListener('pointerdown',()=>{if(S.awake&&!wakeLockObj)wake()});
+wake();
 $('fut').onchange=e=>{S.future=e.target.checked;save();layout();drawMap();render()};
 $('clk').onchange=e=>{S.h12=e.target.value==='12';save();render()};
 $('bMode').onclick=()=>{S.mode=S.mode==='scooter'?'walk':'scooter';save();render()};

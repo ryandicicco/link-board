@@ -31,6 +31,7 @@ Your key and settings are saved in your own browser only. They are never part of
 | Home / Work station | Stations the Home and Work buttons jump to, and the trip the leave-by time is calculated for |
 | Walk / Scooter times | Minutes to get to each station. The Scooter / Walking button on the board picks which pair to use |
 | Show future lines and stations | Shows planned stations and lines on the map. Off by default |
+| Keep screen awake | Stops the screen from dimming or sleeping while the board is open. Works on the live link (not a local file) in Chrome and Safari, including Add to Home Screen on iPad |
 | Clock | 12-hour or 24-hour |
 | OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
 
