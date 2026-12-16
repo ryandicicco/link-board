@@ -59,7 +59,7 @@ Plans keep changing with funding, so these are easy to update.
 
 ## Fonts
 
-- Line bullets use **Akzidenz-Grotesk Next Medium** if you have it installed (available on Adobe Fonts), which is what Sound Transit uses. Otherwise they fall back to Archivo.
+- Line bullets use **Akzidenz-Grotesk Next Pro Medium**, what Sound Transit uses, loaded through an Adobe Fonts web project so it works on any device (iPad included). If that can't load, it tries a locally installed copy, then falls back to Archivo.
 - The LED text is drawn from a bitmap font built into the page, so it looks the same everywhere.
 - Map labels use Overpass.
 
