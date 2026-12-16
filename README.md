@@ -20,7 +20,7 @@ A live departure board for Seattle's Link light rail, styled like an LED station
 
 1. Open the live link above. Tap **Share > Add to Home Screen** (iPhone/iPad) to get it as a full-screen app.
 2. Open **Settings** and paste your OneBusAway API key. It works with the public `TEST` key, but that one is shared by everyone and gets rate limited a lot. You can request a free personal key from Sound Transit by emailing oba_api_key@soundtransit.org, include your name, and acknowledge that you've read and agreed to the [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
-3. Set your home and work stations and your travel times.
+3. The first time you open it, a setup card asks for your home and work stations and how long it takes you to get to the station. Nothing is preset, so no one else's commute is built into the page. You can change all of this later in Settings.
 
 Your key and settings are saved in your own browser only. They are never part of this repo, so it's safe for the code to be public. You will need to paste the key and adjust any other settings once on each device or browser you use.
 

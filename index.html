@@ -58,6 +58,15 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 .set label{display:grid;gap:4px;font-weight:700;font-size:13px}
 .set .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
+.setup{position:fixed;inset:0;background:rgba(20,12,6,.72);display:grid;place-items:center;padding:16px;z-index:10}
+.setup[hidden]{display:none}
+.setup .card{width:min(460px,100%);background:linear-gradient(160deg,var(--wood),var(--wood2));border-radius:10px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 5px #6b4524;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.setup h2{grid-column:1/-1;margin:0;font:700 24px Overpass,sans-serif}
+.setup p{grid-column:1/-1;margin:0;font-size:14px}
+.setup label{display:grid;gap:4px;font-weight:700;font-size:13px}
+.setup .wide,.setup button{grid-column:1/-1}
+.setup button{background:#3b2413;color:#f6e6cc}
+.setup .err{color:#8b1a1a;font-weight:700;min-height:1em}
 .anote{font-weight:500;font-size:12px;opacity:.75}
 .chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:#3b2413}
 .note{font-size:12px;opacity:.75;margin:6px 0 0}
@@ -118,6 +127,20 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
   </section>
 </main>
 
+<div class="setup" id="setup" hidden>
+  <form class="card" id="setupForm">
+    <h2>Set up your board</h2>
+    <p>Pick the stations you travel between. This stays in your browser only.</p>
+    <label>Home station<select id="uHome" required></select></label>
+    <label>Work station<select id="uWork" required></select></label>
+    <label>Getting to your home station<select id="uMode"><option value="walk">Walking</option><option value="scooter">Scooter</option></select></label>
+    <label>Minutes to get there<input id="uMin" type="number" min="0" max="60" value="8" inputmode="numeric"></label>
+    <label class="wide">OneBusAway API key (optional)<input id="uKey" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to use the shared TEST key"></label>
+    <p class="err" id="uErr"></p>
+    <button type="submit">Start</button>
+  </form>
+</div>
+
 <script>
 {
 /* ================= EDIT ME: map layout + future stations =================
@@ -161,7 +184,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 
 /* ---------- settings ---------- */
-const DEF={awake:false,future:false,home:'Westlake',work:'Northgate',wHome:8,wWork:10,sHome:3,sWork:4,mode:'scooter',h12:false,key:'TEST',view:'Westlake'};
+const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,mode:'walk',h12:false,key:'TEST',view:'Westlake'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
 const save=()=>{try{localStorage.setItem('linkboard',JSON.stringify(S))}catch(e){}};
 
@@ -370,7 +393,7 @@ function render(){
   $('bMode').textContent=S.mode==='scooter'?'🛴 Scooter':'🚶 Walking';$('bHome').setAttribute('aria-pressed',S.view===S.home);$('bWork').setAttribute('aria-pressed',S.view===S.work);
 }
 function tripFor(st){
-  if(st!==S.home&&st!==S.work)return null;
+  if(!S.home||!S.work||(st!==S.home&&st!==S.work))return null;
   const other=st===S.home?S.work:S.home;
   // pick the line + terminus whose route passes the other station after this one
   for(const [line,order] of [['2',ORDER2],['1',ORDER1]]){
@@ -384,7 +407,7 @@ const ORDER2=[...live.slice(iLyn,iIDC+1).map(s=>s.n),...LINE2_EAST];
 function renderLeave(mine,groups){
   const el=$('leave');
   if(mine&&depsFor!==S.view){el.innerHTML=`<b>${ledText('...')}</b>${ledText('Waiting for live times')}`;return}
-  if(!mine){el.innerHTML=`<span>${ledText(`Showing ${SHORT[S.view]||S.view}.`)}</span><span style="display:block;font-size:.8em;opacity:.8;margin-top:.3em">${ledText('Tap Home or Work for a leave-by time.')}</span>`;return}
+  if(!mine){el.innerHTML=`<span>${ledText(`Showing ${SHORT[S.view]||S.view}.`)}</span><span style="display:block;font-size:.8em;opacity:.8;margin-top:.3em">${ledText(S.home&&S.work?'Tap Home or Work for a leave-by time.':'Set your home and work stations for a leave-by time.')}</span>`;return}
   const g=(groups[mine.line+'|'+mine.head]||[]).sort((a,b)=>a.t-b.t);
   const next=g.find(x=>x.m>=mine.walk);
   const to=SHORT[mine.dest]||mine.dest;
@@ -434,8 +457,9 @@ function setView(st){S.view=st;save();deps=[];depsFor='';render();refreshSoon()}
 let timer;function refreshSoon(){clearTimeout(timer);refresh().finally(()=>{timer=setTimeout(loop,(own()?15000:30000)*(1+backoff))})}
 function loop(){refreshSoon()}
 const names=[...ORDER1,...LINE2_EAST.filter(n=>!ORDER1.includes(n))];
-for(const id of ['sHome','sWork']){$(id).innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('')}
-$('sHome').value=S.home;$('sWork').value=S.work;$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('scHome').value=S.sHome;$('scWork').value=S.sWork;
+const stationOpts='<option value="" disabled>Choose a station</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');
+for(const id of ['sHome','sWork','uHome','uWork'])$(id).innerHTML=stationOpts;
+$('sHome').value=S.home||'';$('sWork').value=S.work||'';$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('scHome').value=S.sHome;$('scWork').value=S.sWork;
 $('sHome').onchange=e=>{S.home=e.target.value;save();setView(S.home)};
 $('sWork').onchange=e=>{S.work=e.target.value;save();setView(S.work)};
 $('wHome').oninput=e=>{S.wHome=Math.max(0,+e.target.value||0);save();render()};
@@ -465,7 +489,26 @@ wake();
 $('fut').onchange=e=>{S.future=e.target.checked;save();layout();drawMap();render()};
 $('clk').onchange=e=>{S.h12=e.target.value==='12';save();render()};
 $('bMode').onclick=()=>{S.mode=S.mode==='scooter'?'walk':'scooter';save();render()};
-$('bHome').onclick=()=>setView(S.home);$('bWork').onclick=()=>setView(S.work);
+$('bHome').onclick=()=>S.home?setView(S.home):openSetup();$('bWork').onclick=()=>S.work?setView(S.work):openSetup();
+/* First-run setup: no stations are preset, so nobody's commute is baked into the page */
+function openSetup(){
+  $('uHome').value=S.home||'';$('uWork').value=S.work||'';$('uMode').value=S.mode;
+  $('uMin').value=S.mode==='scooter'?S.sHome:S.wHome;$('uKey').value=S.key==='TEST'?'':S.key;$('uErr').textContent='';
+  $('setup').hidden=false;$('uHome').focus();
+}
+$('setupForm').onsubmit=e=>{
+  e.preventDefault();
+  const h=$('uHome').value,w=$('uWork').value;
+  if(!h||!w){$('uErr').textContent='Pick both stations.';return}
+  if(h===w){$('uErr').textContent='Home and work need to be different stations.';return}
+  const m=Math.max(0,+$('uMin').value||0);
+  S.home=h;S.work=w;S.mode=$('uMode').value;if(S.mode==='scooter')S.sHome=m;else S.wHome=m;
+  const k=$('uKey').value.trim();if(k)S.key=k;
+  save();
+  $('sHome').value=h;$('sWork').value=w;$('wHome').value=S.wHome;$('scHome').value=S.sHome;$('key').value=S.key;
+  $('setup').hidden=true;setView(h);
+};
+if(!S.home||!S.work)openSetup();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSoon()});
 
 $('hdr').innerHTML=ledText('SEATTLE');
