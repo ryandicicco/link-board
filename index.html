@@ -70,6 +70,20 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .repo{position:fixed;right:12px;bottom:8px;display:flex;align-items:center;gap:5px;font:600 12px Overpass,sans-serif;color:#d9b98f;opacity:.55;text-decoration:none;padding:6px 8px;border-radius:6px;z-index:5}
 .repo:hover,.repo:focus-visible{opacity:1}
 .repo svg{width:14px;height:14px}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:#e8890c;color:#1b120a;font:800 12px Overpass,sans-serif}
+.badge[hidden]{display:none}
+.alertcard{display:block!important;width:min(560px,100%)!important;max-height:85vh;overflow:auto}
+.alertcard h2{margin:0 0 12px}
+.alist{display:grid;gap:10px}
+.alist h3{margin:8px 0 0;font:700 13px Overpass,sans-serif;opacity:.75}
+.alert{background:#f1dcbd;border-radius:8px;padding:10px 12px;border-left:5px solid #e8890c}
+.alert.minor{border-left-color:#9c8468;opacity:.85}
+.alert b{display:block;font-size:15px;line-height:1.3}
+.alert .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin-top:4px;opacity:.85}
+.alert .meta .bul{font-size:18px;margin:0}
+.alert p{margin:6px 0 0;font-size:13.5px;white-space:pre-line}
+.alert a{color:#3b2413;font-weight:700}
+.alertcard>button{width:100%;margin-top:12px}
 .anote{font-weight:500;font-size:12px;opacity:.75}
 .chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:#3b2413}
 .note{font-size:12px;opacity:.75;margin:6px 0 0}
@@ -109,6 +123,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
       <button id="bHome" type="button">Home station</button>
       <button id="bWork" type="button">Work station</button>
       <button id="bMode" type="button"></button>
+      <button id="bAlerts" type="button" aria-haspopup="dialog">Alerts<span id="alertBadge" class="badge" hidden></span></button>
     </div>
 
     <details>
@@ -134,6 +149,14 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 
 <a class="repo" href="https://github.com/ryandicicco/link-board" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
 
+<div class="setup" id="alerts" hidden role="dialog" aria-modal="true" aria-labelledby="alertsTitle">
+  <div class="card alertcard">
+    <h2 id="alertsTitle">Service alerts</h2>
+    <div id="alertList" class="alist"></div>
+    <p class="note" id="alertMeta"></p>
+    <button type="button" id="alertsClose">Close</button>
+  </div>
+</div>
 <div class="setup" id="setup" hidden>
   <form class="card" id="setupForm">
     <h2>Set up your board</h2>
@@ -329,6 +352,7 @@ async function loadDeps(){
   const st=S.view,ids=PLATFORMS[st]||[];const seen=new Set(),out=[];
   for(const id of ids){
     const d=await get(`arrivals-and-departures-for-stop/${id}.json`,{minutesBefore:0,minutesAfter:75});
+    takeAlerts(d);
     for(const a of d.entry.arrivalsAndDepartures){
       const line=ROUTES[a.routeId];if(!line||seen.has(a.tripId))continue;
       if(a.tripHeadsign===st)continue;
@@ -338,6 +362,48 @@ async function loadDeps(){
     }
   }
   if(S.view===st){deps=out;depsFor=st}
+}
+/* Service alerts: OneBusAway attaches Sound Transit's alerts ("situations") to arrivals at the stations they affect.
+   Line-wide ones show up at every station on the line, so the viewed station plus home and work catch them. */
+const ALERTS=new Map();let alertTick=0,alertsChecked=0;
+const txt=v=>(v&&(v.value||v))||'';
+function takeAlerts(d){
+  const now=Date.now();
+  for(const s of d?.references?.situations||[]){
+    const wins=(s.activeWindows||[]).filter(w=>w&&(w.from||w.to));
+    if(wins.length&&!wins.some(w=>(!w.from||w.from<=now)&&(!w.to||w.to>=now)))continue;
+    const lines=new Set(),stops=new Set();
+    for(const a of s.allAffects||[]){if(ROUTES[a.routeId])lines.add(ROUTES[a.routeId]);if(STOPS[a.stopId])stops.add(STOPS[a.stopId])}
+    const linkOnly=(s.allAffects||[]).some(a=>a.agencyId==='40'||ROUTES[a.routeId]||STOPS[a.stopId]);
+    if(!lines.size&&!stops.size&&!linkOnly)continue;
+    const end=Math.max(0,...wins.map(w=>w.to||0));
+    ALERTS.set(s.id,{sum:txt(s.summary),desc:txt(s.description),sev:s.severity||'unknown',reason:s.reason||'',url:txt(s.url),lines,stops,end,seen:now});
+  }
+  for(const [k,a] of ALERTS)if(now-a.seen>15*60000)ALERTS.delete(k);
+  alertsChecked=now;
+}
+async function loadAlerts(){
+  for(const st of [S.home,S.work]){
+    if(!st||st===S.view)continue;
+    const id=(PLATFORMS[st]||[])[0];if(!id)continue;
+    try{takeAlerts(await get(`arrivals-and-departures-for-stop/${id}.json`,{minutesBefore:0,minutesAfter:30}))}catch(e){}
+  }
+}
+const minorSev=v=>/^(noImpact|unknown|undefined)$/i.test(v);
+function renderAlerts(){
+  const all=[...ALERTS.values()],major=all.filter(a=>!minorSev(a.sev)),minor=all.filter(a=>minorSev(a.sev));
+  const b=$('alertBadge');b.hidden=!major.length;b.textContent=major.length;
+  $('bAlerts').setAttribute('aria-label',major.length?`Alerts, ${major.length} affecting travel`:'Alerts');
+  if($('alerts').hidden)return;
+  const fmt=t=>new Date(t).toLocaleString(S.h12?'en-US':'en-GB',{weekday:'short',hour:'numeric',minute:'2-digit',hour12:S.h12});
+  const card=(a,cls)=>{
+    const bul=[...a.lines].sort().map(l=>`<span class="bul b${esc(l)}" role="img" aria-label="${esc(l)} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${esc(l)}</text></svg></span>`).join('');
+    const where=[...a.stops].slice(0,4).map(esc).join(', ');
+    const link=/^https:\/\//.test(a.url)?`<p><a href="${esc(a.url)}" target="_blank" rel="noopener">More info</a></p>`:'';
+    return `<div class="alert ${cls}"><b>${esc(a.sum||'Service alert')}</b><div class="meta">${bul}${where?`<span>${where}</span>`:''}${a.end?`<span>· until ${esc(fmt(a.end))}</span>`:''}</div>${a.desc&&a.desc!==a.sum?`<p>${esc(a.desc)}</p>`:''}${link}</div>`;
+  };
+  $('alertList').innerHTML=(major.length?major.map(a=>card(a,'')).join(''):'<p>No alerts affecting 1 or 2 Line travel right now.</p>')+(minor.length?`<h3>Other notices</h3>`+minor.map(a=>card(a,'minor')).join(''):'');
+  $('alertMeta').textContent=alertsChecked?`From Sound Transit via OneBusAway. Checked ${new Date(alertsChecked).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',hour12:S.h12})}.`:'Checking for alerts…';
 }
 async function loadTrains(){
   const all=[],seenV=new Set();
@@ -355,7 +421,7 @@ async function loadTrains(){
 }
 let cycle=0,backoff=0;
 async function refresh(){
-  try{await loadDeps();if(own()||cycle++%2===0||!trains.length)await loadTrains();lastOk=Date.now();err='';backoff=0}
+  try{await loadDeps();if(own()||cycle++%2===0||!trains.length)await loadTrains();if(alertTick++%(own()?8:6)===0)await loadAlerts();lastOk=Date.now();err='';backoff=0}
   catch(e){err=e.name==='AbortError'?'timed out':/429/.test(e.message)?'rate limited':e.message;backoff=Math.min(backoff+1,4)}
   render();
 }
@@ -396,7 +462,7 @@ function render(){
       return `<div class="row l${line}${isMine?' mine':''}"><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m">${ms}</span></div>`;
     }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
   $('status').textContent=err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…';
-  renderLeave(mine,groups);renderTrains();
+  renderLeave(mine,groups);renderTrains();renderAlerts();
   $('bMode').textContent=S.mode==='scooter'?'🛴 Scooter':'🚶 Walking';$('bHome').setAttribute('aria-pressed',S.view===S.home);$('bWork').setAttribute('aria-pressed',S.view===S.work);
 }
 function tripFor(st){
@@ -478,6 +544,10 @@ $('key').onchange=e=>{S.key=e.target.value.trim()||'TEST';save();refreshSoon()};
 $('scHome').oninput=e=>{S.sHome=Math.max(0,+e.target.value||0);save();render()};
 $('scWork').oninput=e=>{S.sWork=Math.max(0,+e.target.value||0);save();render()};
 /* Setup / reset controls. Reset clears everything this board saved in the browser, API key included. */
+$('bAlerts').onclick=()=>{$('alerts').hidden=false;renderAlerts();$('alertsClose').focus()};
+$('alertsClose').onclick=()=>{$('alerts').hidden=true;$('bAlerts').focus()};
+$('alerts').addEventListener('click',e=>{if(e.target.id==='alerts')$('alerts').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('alerts').hidden)$('alerts').hidden=true});
 $('bSetup').onclick=()=>openSetup();
 let resetArmed=null;
 $('bReset').onclick=()=>{
