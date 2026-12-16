@@ -72,9 +72,14 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .repo svg{width:14px;height:14px}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:#e8890c;color:#1b120a;font:800 12px Overpass,sans-serif}
 .badge[hidden]{display:none}
-.alertcard{display:block!important;width:min(560px,100%)!important;max-height:85vh;overflow:auto}
+.alertcard{display:flex!important;flex-direction:column;width:min(560px,100%)!important;max-height:min(85vh,85dvh);overflow:hidden}
 .alertcard h2{margin:0 0 12px}
-.alist{display:grid;gap:10px}
+.alist{display:grid;gap:10px;align-content:start;overflow-y:auto;min-height:0;margin-right:-10px;padding-right:10px;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a5a33 transparent;scrollbar-gutter:stable}
+.alist::-webkit-scrollbar{width:8px}
+.alist::-webkit-scrollbar-track{background:transparent}
+.alist::-webkit-scrollbar-thumb{background:#8a5a33;border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+.alist::-webkit-scrollbar-thumb:hover{background:#6b4524;background-clip:padding-box}
+.alertcard #alertMeta{margin:10px 0 0}
 .alist h3{margin:8px 0 0;font:700 13px Overpass,sans-serif;opacity:.75}
 .alert{background:#f1dcbd;border-radius:8px;padding:10px 12px;border-left:5px solid #e8890c}
 .alert.minor{border-left-color:#9c8468;opacity:.85}
