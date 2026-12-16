@@ -52,6 +52,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .btns>button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
 .btns>.iconbtn{flex:0 0 44px;min-width:44px}
+.btns>button:not(.iconbtn){display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:16px}
+.btns>button:not(.iconbtn) .ico{width:19px;height:19px;margin:0;flex:none}
 @media(max-width:600px){.btns>button{min-width:max-content}}
 button,select,input{font:700 15px Overpass,sans-serif;min-height:44px;border-radius:8px;border:2px solid #6b4524;background:#f1dcbd;color:var(--ink);padding:0 14px;cursor:pointer}
 input{width:100%;cursor:text}
@@ -143,10 +145,10 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     <div class="led leave" id="leave"></div>
 
     <div class="btns">
-      <button id="bHome" type="button">Home</button>
-      <button id="bWork" type="button">Work</button>
+      <button id="bHome" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Home</button>
+      <button id="bWork" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="M3 13h18"/></svg>Work</button>
       <button id="bMode" type="button"></button>
-      <button id="bAlerts" type="button" aria-haspopup="dialog">Alerts<span id="alertBadge" class="badge" hidden></span></button>
+      <button id="bAlerts" type="button" aria-haspopup="dialog"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.5h.01"/></svg>Alerts<span id="alertBadge" class="badge" hidden></span></button>
       <button id="bSettings" class="iconbtn" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
 
@@ -201,6 +203,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
 </div>
 
 <script>
+const ICO_WALK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4.2" r="1.7"/><path d="M12.6 7.5 10.8 14"/><path d="M8 11.5l3.6-3.6 2.4 3.3 3 1"/><path d="M10.8 14 8.3 20.5"/><path d="M10.8 14l3.4 2.6.8 4"/></svg>',ICO_SCOOT='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h8.2L18 4.5"/><path d="M16 4.5h4"/></svg>';
 {
 /* ================= EDIT ME: map layout + future stations =================
    Stations with p:1 are planned/provisional. They draw as unlit LEDs.
@@ -495,7 +498,7 @@ function render(){
     }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
   $('status').textContent=err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…';
   renderLeave(mine,groups);renderTrains();renderAlerts();
-  $('bMode').textContent=S.mode==='scooter'?'🛴 Scooter':'🚶 Walking';$('bHome').setAttribute('aria-pressed',S.view===S.home);$('bWork').setAttribute('aria-pressed',S.view===S.work);
+  $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'Scooter':ICO_WALK+'Walking';$('bHome').setAttribute('aria-pressed',S.view===S.home);$('bWork').setAttribute('aria-pressed',S.view===S.work);
 }
 function tripFor(st){
   if(!S.home||!S.work||(st!==S.home&&st!==S.work))return null;
