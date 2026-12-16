@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Link Board">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2a1d14">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Link board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Doto:wght@800;900&family=Overpass:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--wood:#d9b98f;--wood2:#c9a274;--ink:#3b2413;--led1:#3DAE2B;--led2:#00A0DF;--amber:#ffb23f;--panel:#07080b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:#2a1d14;color:var(--ink);font:15px/1.4 Overpass,system-ui,sans-serif;display:grid;place-items:center;padding:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.board{width:min(1100px,100%);border-radius:10px;padding:18px;
+ background:repeating-linear-gradient(92deg,rgba(120,70,30,.07) 0 3px,transparent 3px 11px),repeating-linear-gradient(88deg,rgba(255,255,255,.06) 0 1px,transparent 1px 23px),linear-gradient(160deg,var(--wood),var(--wood2));
+ box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 6px #6b4524,inset 0 0 0 8px rgba(0,0,0,.25);
+ display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}.mapwrap{order:3}}
+.led{background:var(--panel);border-radius:6px;padding:10px 14px;box-shadow:inset 0 0 0 2px #000,0 1px 0 rgba(255,255,255,.3);
+ font-family:Doto,"DotGothic16",monospace;font-weight:900;color:var(--led2);text-shadow:0 0 6px currentColor;
+ background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);background-size:4px 4px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(28px,4.4vw,44px);line-height:1}
+.bul{display:inline-block;width:.8em;height:.8em;border-radius:50%;text-shadow:none;margin-left:.12em;vertical-align:-.06em;flex:none}
+.bul svg{display:block;width:100%;height:100%}
+.bul text{font:500 18px var(--bulf);fill:#fff}
+@font-face{font-family:'Link Bullet';src:local('AkzidGrtskNext-Med'),local('Akzidenz-Grotesk Next Medium');font-weight:500;font-style:normal}
+:root{--bulf:'Link Bullet','Akzidenz-Grotesk Next','AkzidenzGroteskNext','Akzidenz Grotesk Next','AkzidenzGroteskNext-Medium','Akzidenz-Grotesk Next Medium','Akzidenz-Grotesk BQ','Akzidenz-Grotesk Pro','AkzidenzGrotesk','Akzidenz Grotesk',Archivo,Helvetica,Arial,sans-serif}
+.b1{background:var(--led1);box-shadow:0 0 10px var(--led1)}.b2{background:var(--led2);box-shadow:0 0 10px var(--led2)}
+#clock{color:var(--led2);text-align:right;margin-top:8px;font-size:clamp(26px,3.6vw,36px)}
+.led{--u:.1em}#hdr,#clock{--u:.114em}
+.lw{display:inline-block;height:calc(var(--u)*8);width:auto;vertical-align:calc(var(--u)*-1);fill:currentColor;filter:drop-shadow(0 0 3px currentColor);overflow:visible}
+.lw .off{opacity:0}
+.side{display:flex;flex-direction:column;gap:14px}
+.deps .st{color:#e9f3ff;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:clamp(22px,3vw,30px);padding:5px 0;border-top:1px dashed #1a2230}
+.row .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .m{text-align:right;white-space:nowrap}
+.row.l1{color:var(--led1)}
+.row.mine{box-shadow:inset 4px 0 0 var(--amber);margin-left:-14px;padding-left:14px}
+.row .sched{opacity:.55}
+.leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
+.leave b{font-size:1.5em;display:block;color:#ffd38a;margin-bottom:.25em}
+.status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button,select,input{font:700 15px Overpass,sans-serif;min-height:44px;border-radius:8px;border:2px solid #6b4524;background:#f1dcbd;color:var(--ink);padding:0 14px;cursor:pointer}
+input{width:100%;cursor:text}
+button[aria-pressed=true]{background:#3b2413;color:#f6e6cc}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
+details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
+.set label{display:grid;gap:4px;font-weight:700;font-size:13px}
+.set .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:#3b2413}
+.note{font-size:12px;opacity:.75;margin:6px 0 0}
+.mapwrap svg{width:100%;height:auto;display:block}
+.lbl{font:600 9.6px Overpass,sans-serif;fill:#3b2413}
+.roomy .lbl{font-size:10.6px}.roomy .area{font-size:14px}
+.lbl.pl{fill:#6d5440;font-style:italic;font-weight:500}
+.lbl.pv{opacity:.6}
+.pbul{font:500 11.5px var(--bulf);fill:#fff}
+.area{font:700 13px Overpass,sans-serif;fill:#4a2e18;opacity:.7}
+.water{font:italic 600 8.5px Overpass,sans-serif;fill:#007297;letter-spacing:.06em}
+.hit{cursor:pointer}.hit:hover .lbl{fill:#000;text-decoration:underline}
+.sel .lbl{fill:#000;font-weight:800}
+.train{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.45}}
+</style>
+</head>
+<body>
+<main class="board">
+  <section class="mapwrap" aria-label="Link light rail map"><svg id="map" role="img" aria-label="Map of the 1 Line and 2 Line with live train positions"></svg></section>
+
+  <section class="side">
+    <div class="led">
+      <div class="top"><span id="hdr" role="img" aria-label="Seattle"></span><span><span class="bul b1" role="img" aria-label="1 Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">1</text></svg></span><span class="bul b2" role="img" aria-label="2 Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">2</text></svg></span></span></div>
+      <div id="clock">--:--</div>
+    </div>
+
+    <div class="led deps" aria-live="polite">
+      <div class="st" id="stName">LOADING</div>
+      <div id="rows"></div>
+      <div class="status" id="status">Connecting to Sound Transit…</div>
+    </div>
+
+    <div class="led leave" id="leave"></div>
+
+    <div class="btns">
+      <button id="bHome" type="button">Home station</button>
+      <button id="bWork" type="button">Work station</button>
+      <button id="bMode" type="button"></button>
+    </div>
+
+    <details>
+      <summary>Settings</summary>
+      <div class="set">
+        <label>Home station<select id="sHome"></select></label>
+        <label>Work station<select id="sWork"></select></label>
+        <label>Walk to home station (min)<input id="wHome" type="number" min="0" max="60" inputmode="numeric"></label>
+        <label>Walk to work station (min)<input id="wWork" type="number" min="0" max="60" inputmode="numeric"></label>
+        <label>Scooter to home station (min)<input id="scHome" type="number" min="0" max="60" inputmode="numeric"></label>
+        <label>Scooter to work station (min)<input id="scWork" type="number" min="0" max="60" inputmode="numeric"></label>
+        <label class="chk"><input id="fut" type="checkbox"> Show future lines and stations</label>
+        <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
+        <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <p class="note">Tap any station on the map to see its departures. "TEST" is the public demo key; if it ever gets rate limited, Sound Transit gives out free personal keys.</p>
+    </details>
+  </section>
+</main>
+
+<script>
+{
+/* ================= EDIT ME: map layout + future stations =================
+   Stations with p:1 are planned/provisional. They draw as unlit LEDs.
+   Reorder, rename, add or delete freely. */
+const TRUNK = [
+  {n:'Everett Station',p:1},{n:'SR 526/Evergreen',p:1},{n:'SW Everett Ind. Ctr',p:1},{n:'Mariner',p:1},{n:'Ash Way',p:1},
+  {n:'Lynnwood City Center'},{n:'Mountlake Terrace'},{n:'Shoreline North/185th'},{n:'Shoreline South/148th'},{n:'Pinehurst'},
+  {n:'Northgate'},{n:'Roosevelt'},{n:'U District'},{n:'Univ of Washington'},{n:'Capitol Hill'},{n:'Westlake'},{n:'Symphony'},
+  {n:'Pioneer Square'},{n:"Int'l Dist/Chinatown"},{n:'Stadium'},{n:'SODO'},{n:'Beacon Hill'},{n:'Mount Baker'},{n:'Columbia City'},
+  {n:'Graham Street',p:1},{n:'Othello'},{n:'Rainier Beach'},{n:'Boeing Access Road',p:1},{n:"Tukwila Int'l Blvd"},{n:'SeaTac/Airport'},
+  {n:'Angle Lake'},{n:'Kent Des Moines'},{n:'Star Lake'},{n:'Federal Way Downtown'},
+  {n:'Fife',p:1},{n:'Portland Avenue',p:1},{n:'Tacoma Dome',p:1}
+];
+/* Future service: 1 Line = Tacoma Dome <-> Ballard. 3 Line = West Seattle <-> Everett (interlined with the 2 Line).
+   Bullets drawn at the planned ends of the trunk: */
+const TRUNK_ENDS = {north:'3', south:'1'};
+const LINE2_EAST = ['Judkins Park','Mercer Island','South Bellevue','East Main','Bellevue Downtown','Wilburton','Spring District','BelRed','Overlake Village','Redmond Technology','Marymoor Village','Downtown Redmond'];
+/* Planned branches: start at an existing station, step (dx,dy) per stop, labels on 'left' or 'right'.
+   A station can be a plain name, or {n:'Name', prov:1} for provisional (extra faint). line = bullet shown at the end. */
+const BRANCHES = [
+  {line:'1', from:'Westlake', dx:-10, dy:-15, side:'left', stations:['Denny','South Lake Union','Seattle Center','Smith Cove','Interbay','Ballard']},
+  {line:'3', from:'SODO', dx:-12, dy:15, side:'left', stations:['Delridge','Alaska Junction']}
+];
+/* 4 Line: runs beside the 2 Line through the shared stations, then on to Issaquah. */
+const LINE4 = {
+  north:['South Kirkland'],
+  shared:['Wilburton','Bellevue Downtown','East Main'],
+  south:['Richards Road','Eastgate',{n:'Lakemont',prov:1},'Central Issaquah']
+};
+/* ======================================================================== */
+
+const STOPS={"40_1108":"Westlake","40_1121":"Westlake","40_455":"Symphony","40_565":"Symphony","40_501":"Pioneer Square","40_532":"Pioneer Square","40_621":"Int'l Dist/Chinatown","40_623":"Int'l Dist/Chinatown","40_99101":"Stadium","40_99260":"Stadium","40_99111":"SODO","40_99256":"SODO","40_99121":"Beacon Hill","40_99240":"Beacon Hill","40_55860":"Mount Baker","40_55949":"Mount Baker","40_56039":"Columbia City","40_55778":"Columbia City","40_56159":"Othello","40_55656":"Othello","40_56173":"Rainier Beach","40_55578":"Rainier Beach","40_99900":"Tukwila Int'l Blvd","40_99905":"Tukwila Int'l Blvd","40_99903":"SeaTac/Airport","40_99904":"SeaTac/Airport","40_99913":"Angle Lake","40_99914":"Angle Lake","40_990001":"U District","40_990002":"U District","40_990003":"Roosevelt","40_990004":"Roosevelt","40_990005":"Northgate","40_990006":"Northgate","40_99603":"Capitol Hill","40_99610":"Capitol Hill","40_99604":"Univ of Washington","40_99605":"Univ of Washington"};
+for(const [c,name] of [['N13','Pinehurst'],['N15','Shoreline South/148th'],['N17','Shoreline North/185th'],['N19','Mountlake Terrace'],['N23','Lynnwood City Center'],['S03','Kent Des Moines'],['S05','Star Lake'],['S07','Federal Way Downtown'],['E01','Judkins Park'],['E07','Mercer Island'],['E09','South Bellevue'],['E11','East Main'],['E15','Bellevue Downtown'],['E19','Wilburton'],['E21','Spring District'],['E23','BelRed'],['E25','Overlake Village'],['E27','Redmond Technology'],['E29','Marymoor Village'],['E31','Downtown Redmond']]){STOPS['40_'+c+'-T1']=name;STOPS['40_'+c+'-T2']=name}
+const GEO={"Westlake":[47.61159,-122.33669],"Symphony":[47.60778,-122.33599],"Pioneer Square":[47.60261,-122.33127],"Rainier Beach":[47.5225,-122.27936],"Othello":[47.538,-122.28157],"Columbia City":[47.55969,-122.29267],"Mount Baker":[47.57663,-122.29774],"Int'l Dist/Chinatown":[47.5982,-122.32801],"U District":[47.66031,-122.31413],"Roosevelt":[47.67659,-122.31598],"Northgate":[47.70303,-122.32829],"Stadium":[47.59158,-122.32717],"SODO":[47.58119,-122.3274],"Beacon Hill":[47.57936,-122.31144],"Capitol Hill":[47.61933,-122.3202],"Univ of Washington":[47.64982,-122.30376],"Tukwila Int'l Blvd":[47.46406,-122.2881],"SeaTac/Airport":[47.4452,-122.29688],"Angle Lake":[47.42264,-122.29776],"Pinehurst":[47.72405,-122.32384],"Shoreline South/148th":[47.73611,-122.32523],"Shoreline North/185th":[47.76408,-122.32289],"Mountlake Terrace":[47.78503,-122.31478],"Lynnwood City Center":[47.81564,-122.29475],"Kent Des Moines":[47.38955,-122.2944],"Star Lake":[47.35935,-122.29741],"Federal Way Downtown":[47.31606,-122.30373],"Judkins Park":[47.5903,-122.3044],"Mercer Island":[47.5882,-122.23325],"South Bellevue":[47.58656,-122.1904],"East Main":[47.60812,-122.19115],"Bellevue Downtown":[47.61523,-122.192],"Wilburton":[47.61802,-122.18375],"Spring District":[47.62377,-122.17857],"BelRed":[47.62445,-122.16572],"Overlake Village":[47.63635,-122.13886],"Redmond Technology":[47.64483,-122.13362],"Marymoor Village":[47.66727,-122.10978],"Downtown Redmond":[47.67164,-122.11844]};
+const PLATFORMS={};for(const [id,n] of Object.entries(STOPS))(PLATFORMS[n]??=[]).push(id);
+const SHORT={'Lynnwood City Center':'Lynnwood','Federal Way Downtown':'Federal Way DT','Downtown Redmond':'Redmond DT','Shoreline South/148th':'Shoreline S','Shoreline North/185th':'Shoreline N',"Int'l Dist/Chinatown":'Intl District','Univ of Washington':'UW','Bellevue Downtown':'Bellevue DT','Redmond Technology':'Redmond Tech'};
+const ROUTES={'40_100479':'1','40_2LINE':'2'};
+const API='https://api.pugetsound.onebusaway.org/api/where/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+/* ---------- settings ---------- */
+const DEF={future:false,home:'Westlake',work:'Northgate',wHome:8,wWork:10,sHome:3,sWork:4,mode:'scooter',h12:false,key:'TEST',view:'Westlake'};
+let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('linkboard',JSON.stringify(S))}catch(e){}};
+
+/* ---------- map geometry ---------- */
+const TX=170,TOP=34,W=500,SBX=TX+190;
+let ROW=15,ROW_OFF=18; // spread rows out when future stations are hidden so the map fills its space
+const P1={},P2={},Y={};
+const live=TRUNK.filter(s=>!s.p);
+const iLyn=live.findIndex(s=>s.n==='Lynnwood City Center'),iIDC=live.findIndex(s=>s.n==="Int'l Dist/Chinatown");
+let yI,eastPts,H;
+/* Lay out rows. With future lines hidden, planned stations take no rows so the live map is tighter. */
+function layout(){
+  for(const o of [P1,P2,Y])for(const k in o)delete o[k];
+  const rows=S.future?TRUNK:live;
+  ROW=S.future?15:ROW_OFF;
+  rows.forEach((s,i)=>{s.y=TOP+i*ROW;Y[s.n]=s.y});
+  live.forEach(s=>P1[s.n]=[TX-4,s.y]);
+  live.slice(iLyn,iIDC+1).forEach(s=>P2[s.n]=[TX+4,s.y]);
+  yI=Y["Int'l Dist/Chinatown"];
+  eastPts=[[TX+62,yI],[TX+126,yI],[SBX,yI]];
+  for(let k=1;k<LINE2_EAST.length-2;k++)eastPts.push([SBX,yI-k*ROW]);
+  LINE2_EAST.forEach((n,i)=>P2[n]=eastPts[i]);
+  H=TOP+rows.length*ROW+18;
+}
+layout();
+
+const LANE=2.3;
+function laneOff(p0,p1,dir){const dx=p1[0]-p0[0],dy=p1[1]-p0[1],L=Math.hypot(dx,dy)||1;return[-dy/L*LANE*dir,dx/L*LANE*dir]}
+function offsetPts(pts,dir){const out=[];for(let i=0;i<pts.length-1;i++){const [ox,oy]=laneOff(pts[i],pts[i+1],dir);out.push([pts[i][0]+ox,pts[i][1]+oy],[pts[i+1][0]+ox,pts[i+1][1]+oy])}return out}
+const PLATS={};
+const platFor=(n,x,y,w,h)=>{PLATS[n]=[x,y,w,h];return plat(x,y,w,h)};
+const plat=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="#fff" stroke="#1b120a" stroke-width=".8"/>`;
+function ledStrip(pts,color,dash){
+  let o='';
+  for(let i=0;i<pts.length-1;i++){
+    const [x1,y1]=pts[i],[x2,y2]=pts[i+1],L=Math.hypot(x2-x1,y2-y1),n=Math.max(1,Math.round(L/4.2));
+    for(let k=0;k<n;k++){const t=k/n;o+=`<circle cx="${(x1+(x2-x1)*t).toFixed(1)}" cy="${(y1+(y2-y1)*t).toFixed(1)}" r="${dash?1.1:1.2}" fill="${color}" opacity="${dash?.6:.5}"/>`}
+  }
+  return o;
+}
+const norm=x=>typeof x==='string'?{n:x}:x;
+/* Official Sound Transit line colors */
+const LC={'1':'#3DAE2B','2':'#00A0DF','3':'#ED40A9','4':'#B14FC5'};
+const PL=l=>LC[l]||'#7a5a3e';
+function pBullet(x,y,line){return line?`<g opacity=".8"><circle cx="${x}" cy="${y}" r="6.5" fill="${PL(line)}"/><text class="pbul" x="${x}" y="${y+4.2}" text-anchor="middle">${esc(line)}</text></g>`:''}
+function label(x,y,n,side,planned,rot,prov){
+  const a=side==='left'?'end':'start',dx=side==='left'?-9:9;
+  const tr=rot?` transform="rotate(${rot} ${x} ${y})"`:'';
+  return `<text class="lbl${planned?' pl':''}${prov?' pv':''}" x="${x+dx}" y="${y+3.4}" text-anchor="${a}"${tr}>${esc(n)}${prov?' (provisional)':''}</text>`;
+}
+function stationDot(x,y,planned,color,prov){
+  return planned?`<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#7a5a3e" stroke-width="1.2" stroke-dasharray="1.6 1.4"${prov?' opacity=".5"':''}/>`
+                :`<circle cx="${x}" cy="${y}" r="3.1" fill="#fff" stroke="${color}" stroke-width="1.6"/>`;
+}
+function drawMap(){
+  let s=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  // lake + island
+  // Lake Washington + Mercer Island: ST Water Blue / Parks Green deepened toward Wave Teal so they hold their own against the wood
+  s+=`<rect x="${TX+90}" y="${yI-ROW*4.1}" width="72" height="${ROW*10}" rx="16" fill="#7DB9D2" stroke="#007297" stroke-opacity=".55" stroke-width="1"/>`;
+  s+=`<rect x="${TX+116}" y="${yI-ROW*1.9}" width="20" height="${ROW*4.7}" rx="9" fill="#A3C97F" stroke="#5c7f3f" stroke-opacity=".55" stroke-width=".8"/>`;
+  s+=`<text class="area" x="${TX-30}" y="${Y['Mountlake Terrace']+4}" text-anchor="end">Seattle</text>`;
+  s+=`<text class="area" x="${SBX-16}" y="${yI-88}" text-anchor="end">Bellevue</text>`;
+  // channel the strips sit in
+  const chan=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2a1a0e" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".85"/>`;
+  const l1=live.map(t=>P1[t.n]),l2=[...live.slice(iLyn,iIDC+1).map(t=>P2[t.n]),...eastPts];
+  s+=chan(l1)+chan(l2);
+  // planned trunk ends
+  if(S.future){
+  const tN=TRUNK.filter((t,i)=>t.p&&i<TRUNK.indexOf(live[0])),tS=TRUNK.filter((t,i)=>t.p&&i>TRUNK.indexOf(live[live.length-1]));
+  if(tN.length)s+=ledStrip([[TX,tN[0].y],[TX,live[0].y]],PL(TRUNK_ENDS.north),1);
+  if(tS.length)s+=ledStrip([[TX,live[live.length-1].y],[TX,tS[tS.length-1].y]],PL(TRUNK_ENDS.south),1);
+  if(tN.length)s+=pBullet(TX,tN[0].y-17,TRUNK_ENDS.north);
+  if(tS.length)s+=pBullet(TX,tS[tS.length-1].y+17,TRUNK_ENDS.south);
+  }
+  for(const d of [1,-1])s+=ledStrip(offsetPts(l1,d),'var(--led1)')+ledStrip(offsetPts(l2,d),'var(--led2)');
+  // branches
+  if(S.future)for(const b of BRANCHES){
+    const o=P1[b.from]||P2[b.from];if(!o)continue;
+    const pts=[o,...b.stations.map((_,i)=>[o[0]+b.dx*(i+1),o[1]+b.dy*(i+1)])];
+    s+=ledStrip(pts,PL(b.line),1);
+    b.stations.map(norm).forEach((t,i)=>{const [x,y]=pts[i+1];s+=stationDot(x,y,1,0,t.prov)+label(x,y,t.n,b.side,1,0,t.prov)});
+    const e=pts[pts.length-1];s+=pBullet(e[0]+b.dx*1.1,e[1]+b.dy*1.1,b.line);
+  }
+  // 4 Line
+  if(S.future){
+    const X4=SBX+8,sh=LINE4.shared.filter(n=>P2[n]);
+    const top=sh.length?P2[sh[0]][1]:yI-45,bot=sh.length?P2[sh[sh.length-1]][1]:yI-15;
+    const nPts=LINE4.north.map((n,i)=>({...norm(n),x:SBX-14*(i+1),y:top-15*(i+1)})).reverse();
+    const sPts=LINE4.south.map((n,i)=>({...norm(n),x:X4,y:bot+30+15*i}));
+    const pts=[...nPts.map(t=>[t.x,t.y]),...sh.map(n=>[X4,P2[n][1]]),...sPts.map(t=>[t.x,t.y])];
+    s+=ledStrip(pts,PL('4'),1);
+    nPts.forEach(t=>s+=stationDot(t.x,t.y,1,0,t.prov)+label(t.x,t.y,t.n,'left',1,0,t.prov));
+    sh.forEach(n=>s+=stationDot(X4,P2[n][1],1));
+    sPts.forEach(t=>s+=stationDot(t.x,t.y,1,0,t.prov)+label(X4+4,t.y,t.n,'right',1,0,t.prov));
+    const l=sPts[sPts.length-1];if(l)s+=pBullet(X4,l.y+17,'4');
+  }
+  // trunk stations
+  TRUNK.forEach(t=>{
+    const isIDC=t.n==="Int'l Dist/Chinatown";
+    if(t.p){if(!S.future)return;const x=(Y[t.n]<live[0].y||Y[t.n]>live[live.length-1].y)?TX:TX-4;s+=stationDot(x,t.y,1)+label(TX,t.y,t.n,'right',1);return}
+    s+=`<g class="hit" data-st="${esc(t.n)}"><rect x="${isIDC?TX-110:TX-10}" y="${t.y-7}" width="${isIDC?118:135}" height="14" fill="transparent"/>`;
+    s+=platFor(t.n,TX-9,t.y-2.3,P2[t.n]?18:9,4.6);
+    s+=label(isIDC?TX-4:TX+4,t.y,t.n,isIDC?'left':'right')+'</g>';
+  });
+  // 2 Line east
+  LINE2_EAST.forEach((n,i)=>{
+    const [x,y]=P2[n],rot=i<2?35:0;
+    s+=`<g class="hit" data-st="${esc(n)}"><rect x="${x-8}" y="${y-7}" width="${i<2?70:118}" height="${i<2?40:14}" fill="transparent"/>`;
+    s+=i<2?platFor(n,x-2.3,y-5,4.6,10):i===2?platFor(n,x-5,y-5,10,10):platFor(n,x-5,y-2.3,10,4.6);
+    s+=i<2?`<text class="lbl" x="${x+4}" y="${y+12}" transform="rotate(35 ${x+4} ${y+12})">${esc(n)}</text>`:label(x+8,y,n,'right');
+    s+='</g>';
+  });
+  {const lx=SBX-30,ly=H-58;
+   s+=`<g transform="translate(${lx} ${ly})"><circle cx="0" cy="0" r="3.6" fill="#d6f0ff" stroke="#00A0DF" stroke-width="1.4"/><text class="lbl" x="11" y="3.4">Train stopped at a station</text>`+
+      `<g transform="translate(0 18)"><circle r="3" fill="#00A0DF"/><path d="M4.2,-2.6 L7.6,0 L4.2,2.6Z" fill="#00A0DF"/></g><text class="lbl" x="11" y="21.4">Moving (blinks, arrow = direction)</text><text class="lbl" x="-4" y="40" style="font-weight:500">Each line has 2 lanes: trains keep right</text></g>`;}
+  s+=`<g id="here"></g><g id="trains" filter="url(#glow)"></g>`;
+  const svg=$('map');svg.classList.toggle('roomy',!S.future);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+  try{const b=svg.getBBox();if(b.width)svg.setAttribute('viewBox',`${(b.x-8).toFixed(1)} ${(b.y-8).toFixed(1)} ${(b.width+16).toFixed(1)} ${(b.height+16).toFixed(1)}`)}catch(e){}
+  svg.querySelectorAll('.hit').forEach(g=>g.addEventListener('click',()=>{setView(g.dataset.st)}));
+}
+
+/* ---------- live data ---------- */
+/* A personal key gets faster updates; the shared TEST key stays gentle so it doesn't get throttled. */
+const own=()=>!!S.key&&S.key!=='TEST';
+let lastCall=0;
+async function get(path,params={}){
+  const wait=lastCall+(own()?250:1300)-Date.now();if(wait>0)await new Promise(r=>setTimeout(r,wait));lastCall=Date.now();
+  const u=new URL(API+path);u.searchParams.set('key',S.key||'TEST');for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),12000);
+  try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j.code!==200)throw new Error(j.text||'API '+j.code);return j.data}
+  finally{clearTimeout(t)}
+}
+let deps=[],depsFor='',trains=[],lastOk=0,err='';
+async function loadDeps(){
+  const st=S.view,ids=PLATFORMS[st]||[];const seen=new Set(),out=[];
+  for(const id of ids){
+    const d=await get(`arrivals-and-departures-for-stop/${id}.json`,{minutesBefore:0,minutesAfter:75});
+    for(const a of d.entry.arrivalsAndDepartures){
+      const line=ROUTES[a.routeId];if(!line||seen.has(a.tripId))continue;
+      if(a.tripHeadsign===st)continue;
+      seen.add(a.tripId);
+      const pred=a.predicted&&(a.predictedDepartureTime||a.predictedArrivalTime);
+      out.push({line,head:a.tripHeadsign,t:pred||a.scheduledDepartureTime||a.scheduledArrivalTime,live:!!pred});
+    }
+  }
+  if(S.view===st){deps=out;depsFor=st}
+}
+async function loadTrains(){
+  const all=[],seenV=new Set();
+  for(const r of Object.keys(ROUTES)){
+    const d=await get(`trips-for-route/${r}.json`,{includeStatus:true,includeSchedule:false});
+    const heads={};for(const tr of d.references?.trips||[])heads[tr.id]=tr.tripHeadsign;
+    for(const t of d.list){const s=t.status;if(!s||!s.closestStop)continue;
+      // skip ghosts: schedule-only estimates (no vehicle reporting GPS), a train listed again for its next trip, or the same vehicle twice
+      if(!s.predicted||!s.vehicleId)continue;
+      if(s.activeTripId&&s.activeTripId!==t.tripId)continue;
+      if(seenV.has(s.vehicleId))continue;seenV.add(s.vehicleId);
+      all.push({line:ROUTES[r],head:heads[t.tripId],a:STOPS[s.closestStop],b:STOPS[s.nextStop],pos:s.position,live:s.predicted})}
+  }
+  trains=all;
+}
+let cycle=0,backoff=0;
+async function refresh(){
+  try{await loadDeps();if(own()||cycle++%2===0||!trains.length)await loadTrains();lastOk=Date.now();err='';backoff=0}
+  catch(e){err=e.name==='AbortError'?'timed out':/429/.test(e.message)?'rate limited':e.message;backoff=Math.min(backoff+1,4)}
+  render();
+}
+
+/* ---------- render ---------- */
+/* 5x7 LED font for the clock, so digits and the colon share one pixel grid */
+const GLYPH={"A":[5,"0111010001100011111110001100011000100000"],"B":[5,"1111010001100011111010001100011111000000"],"C":[5,"0111010001100001000010000100010111000000"],"D":[5,"1110010010100011000110001100101110000000"],"E":[5,"1111110000100001111010000100001111100000"],"F":[5,"1111110000100001111010000100001000000000"],"G":[5,"0111010001100001011110001100010111100000"],"H":[5,"1000110001100011111110001100011000100000"],"I":[5,"0111000100001000010000100001000111000000"],"J":[5,"0011100010000100001000010100100110000000"],"K":[5,"1000110010101001100010100100101000100000"],"L":[5,"1000010000100001000010000100001111100000"],"M":[5,"1000111011101011010110001100011000100000"],"N":[5,"1000110001110011010110011100011000100000"],"O":[5,"0111010001100011000110001100010111000000"],"P":[5,"1111010001100011111010000100001000000000"],"Q":[5,"0111010001100011000110101100100110100000"],"R":[5,"1111010001100011111010100100101000100000"],"S":[5,"0111110000100000111000001000011111000000"],"T":[5,"1111100100001000010000100001000010000000"],"U":[5,"1000110001100011000110001100010111000000"],"V":[5,"1000110001100011000110001010100010000000"],"W":[5,"1000110001100011010110101101010101000000"],"X":[5,"1000110001010100010001010100011000100000"],"Y":[5,"1000110001100010101000100001000010000000"],"Z":[5,"1111100001000100010001000100001111100000"],"a":[5,"0000000000011100000101111100010111100000"],"b":[5,"1000010000101101100110001100011111000000"],"c":[5,"0000000000011101000010000100010111000000"],"d":[5,"0000100001011011001110001100010111100000"],"e":[5,"0000000000011101000111111100000111000000"],"f":[5,"0011001001010001110001000010000100000000"],"g":[5,"0000000000011111000110001011110000101110"],"h":[5,"1000010000101101100110001100011000100000"],"i":[5,"0010000000011000010000100001000111000000"],"j":[5,"0001000000001100001000010000101001001100"],"k":[5,"1000010000100101010011000101001001000000"],"l":[5,"0110000100001000010000100001000111000000"],"m":[5,"0000000000110101010110101100011000100000"],"n":[5,"0000000000101101100110001100011000100000"],"o":[5,"0000000000011101000110001100010111000000"],"p":[5,"0000000000111101000110001111101000010000"],"q":[5,"0000000000011011001110011011010000100001"],"r":[5,"0000000000101101100110000100001000000000"],"s":[5,"0000000000011101000001110000011111000000"],"t":[5,"0100001000111000100001000010010011000000"],"u":[5,"0000000000100011000110001100110110100000"],"v":[5,"0000000000100011000110001010100010000000"],"w":[5,"0000000000100011000110101101010101000000"],"x":[5,"0000000000100010101000100010101000100000"],"y":[5,"0000000000100011000110001011110000101110"],"z":[5,"0000000000111110001000100010001111100000"],"0":[5,"0111010001100011000110001100010111000000"],"1":[5,"0010001100001000010000100001000111000000"],"2":[5,"0111010001000010001000100010001111100000"],"3":[5,"1111100010001000001000001100010111000000"],"4":[5,"0001000110010101001011111000100001000000"],"5":[5,"1111110000111100000100001100010111000000"],"6":[5,"0011001000100001111010001100010111000000"],"7":[5,"1111100001000100010001000010000100000000"],"8":[5,"0111010001100010111010001100010111000000"],"9":[5,"0111010001100010111100001000100110000000"],".":[1,"00000010"],",":[2,"0000000000010110"],":":[1,"00101000"],"'":[1,"11000000"],"-":[3,"000000000111000000000000"],"(":[2,"0110101010100100"],")":[2,"1001010101011000"],"/":[5,"0000100010000100010001000010001000000000"],"&":[5,"0110010010101000100010101100100110100000"]};
+/* Each word becomes its own LED graphic so long text still wraps. 8 rows: 7 for capitals + 1 for descenders (g j p q y). */
+function ledWord(w,colonOff){
+  let x=0,o='';const S=.84;
+  for(const ch of w){
+    const g=GLYPH[ch]||GLYPH[ch.toUpperCase()];if(!g)continue;
+    const [cw,bits]=g;
+    for(let i=0;i<bits.length;i++)if(bits[i]==='1')o+=`<rect${ch===':'&&colonOff?' class="off"':''} x="${x+i%cw}" y="${Math.floor(i/cw)}" width="${S}" height="${S}" rx=".18"/>`;
+    x+=cw+1;
+  }
+  return x?`<svg class="lw" viewBox="-.08 -.08 ${(x-2+S+.16).toFixed(2)} 8" aria-hidden="true">${o}</svg>`:'';
+}
+function ledText(str,colonOff){return String(str).split(' ').map(w=>ledWord(w,colonOff)).join(' ')}
+const mins=t=>Math.floor((t-Date.now())/60000);
+function render(){
+  const now=new Date();
+  {const h=now.getHours(),m=String(now.getMinutes()).padStart(2,'0');
+   const hh=S.h12?String(h%12||12):String(h).padStart(2,'0'),ap=S.h12?(h<12?' AM':' PM'):'';
+   $('clock').innerHTML=ledText(hh+':'+m+ap,now.getSeconds()%2===1);
+   $('clock').setAttribute('aria-label',`${hh}:${m}${ap}`);}
+  const st=S.view;$('stName').innerHTML=ledText((SHORT[st]||st).toUpperCase());$('stName').setAttribute('aria-label',SHORT[st]||st);
+  const mine=tripFor(st);
+  const groups={};
+  for(const d of deps){const m=mins(d.t);if(m<0)continue;(groups[d.line+'|'+d.head]??=[]).push({...d,m})}
+  const first=k=>Math.min(...groups[k].map(x=>x.t));
+  const keys=Object.keys(groups).sort((a,b)=>first(a)-first(b)); // soonest train on top, like the station signs
+  $('rows').innerHTML=depsFor!==st?`<div class="row"><span></span><span class="d">${ledText('...')}</span><span></span></div>`:
+    keys.length?keys.map(k=>{
+      const g=groups[k].sort((a,b)=>a.t-b.t).slice(0,2),[line,head]=k.split('|');
+      const isMine=mine&&line===mine.line&&head===mine.head;
+      const ms=g.map(x=>`<span class="${x.live?'':'sched'}">${ledText(x.m<=0?'Now':x.m)}</span>`).join(ledText(',')+' ');
+      return `<div class="row l${line}${isMine?' mine':''}"><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m">${ms}</span></div>`;
+    }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
+  $('status').textContent=err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…';
+  renderLeave(mine,groups);renderTrains();
+  $('bMode').textContent=S.mode==='scooter'?'🛴 Scooter':'🚶 Walking';$('bHome').setAttribute('aria-pressed',S.view===S.home);$('bWork').setAttribute('aria-pressed',S.view===S.work);
+}
+function tripFor(st){
+  if(st!==S.home&&st!==S.work)return null;
+  const other=st===S.home?S.work:S.home;
+  // pick the line + terminus whose route passes the other station after this one
+  for(const [line,order] of [['2',ORDER2],['1',ORDER1]]){
+    const a=order.indexOf(st),b=order.indexOf(other);if(a<0||b<0)continue;
+    return {line,head:b>a?order[order.length-1]:order[0],walk:S.mode==='scooter'?(st===S.home?+S.sHome:+S.sWork):(st===S.home?+S.wHome:+S.wWork),dest:other};
+  }
+  return null;
+}
+const ORDER1=live.map(s=>s.n);
+const ORDER2=[...live.slice(iLyn,iIDC+1).map(s=>s.n),...LINE2_EAST];
+function renderLeave(mine,groups){
+  const el=$('leave');
+  if(mine&&depsFor!==S.view){el.innerHTML=`<b>${ledText('...')}</b>${ledText('Waiting for live times')}`;return}
+  if(!mine){el.innerHTML=`<span>${ledText(`Showing ${SHORT[S.view]||S.view}.`)}</span><span style="display:block;font-size:.8em;opacity:.8;margin-top:.3em">${ledText('Tap Home or Work for a leave-by time.')}</span>`;return}
+  const g=(groups[mine.line+'|'+mine.head]||[]).sort((a,b)=>a.t-b.t);
+  const next=g.find(x=>x.m>=mine.walk);
+  const to=SHORT[mine.dest]||mine.dest;
+  if(!next){el.innerHTML=`<b>${ledText('NO TRAINS')}</b>${ledText(`No ${mine.line} Line trains to ${to} in the next hour`)}`;return}
+  const left=next.m-mine.walk;
+  el.innerHTML=`<b>${ledText(left<=0?'GO NOW':`LEAVE IN ${left} MIN`)}</b>${ledText(`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'})`)}`;
+}
+/* Place a train from its GPS fix: snap to a station if within a platform length, else interpolate along the segment it's on. */
+const AT_M=150;
+const toXY=([la,lo])=>[lo*111320*Math.cos(47.6*Math.PI/180),la*110540];
+function locate(t){
+  const order=t.line==='1'?ORDER1:ORDER2,P=t.line==='1'?P1:P2;
+  if(!t.pos||t.pos.lat==null){const a=P[t.a];return a?{x:a[0],y:a[1],at:true}:null}
+  const q=toXY([t.pos.lat,t.pos.lon]);let best=null;
+  for(let i=0;i<order.length-1;i++){
+    const A=GEO[order[i]],B=GEO[order[i+1]];if(!A||!B||!P[order[i]]||!P[order[i+1]])continue;
+    const a=toXY(A),b=toXY(B),vx=b[0]-a[0],vy=b[1]-a[1],L2=vx*vx+vy*vy||1;
+    const u=Math.max(0,Math.min(1,((q[0]-a[0])*vx+(q[1]-a[1])*vy)/L2));
+    const d=Math.hypot(a[0]+vx*u-q[0],a[1]+vy*u-q[1]),L=Math.sqrt(L2);
+    if(!best||d<best.d)best={d,i,u,L};
+  }
+  if(!best)return null;
+  const n0=order[best.i],n1=order[best.i+1],p0=P[n0],p1=P[n1];
+  const dir=t.head?(t.head===order[order.length-1]?1:-1):(t.b&&order.indexOf(t.b)<best.i+1?-1:1);
+  const [ox,oy]=laneOff(p0,p1,dir);
+  if(best.u*best.L<AT_M)return{x:p0[0]+ox,y:p0[1]+oy,at:true};
+  if((1-best.u)*best.L<AT_M)return{x:p1[0]+ox,y:p1[1]+oy,at:true};
+  const u=Math.max(.2,Math.min(.8,best.u)); // keep en-route trains visibly off the station dots
+  const fwd=dir===1,dx=(p1[0]-p0[0])*(fwd?1:-1),dy=(p1[1]-p0[1])*(fwd?1:-1);
+  return{x:p0[0]+(p1[0]-p0[0])*u+ox,y:p0[1]+(p1[1]-p0[1])*u+oy,at:false,ang:Math.atan2(dy,dx)*180/Math.PI};
+}
+function renderTrains(){
+  let s='';
+  for(const t of trains){
+    const L=locate(t);if(!L)continue;
+    const c='#fff',k=LC[t.line];
+    if(L.at)s+=`<circle cx="${L.x}" cy="${L.y}" r="3.6" fill="${c}" stroke="${k}" stroke-width="1.4"/>`;
+    else s+=`<g class="train" transform="translate(${L.x.toFixed(1)} ${L.y.toFixed(1)}) rotate(${L.ang.toFixed(0)})"><circle r="2.6" fill="${c}"/><path d="M3.6,-2.3 L6.8,0 L3.6,2.3Z" fill="${c}"/></g>`;
+  }
+  $('trains').innerHTML=s;
+  const r=PLATS[S.view];
+  $('here').innerHTML=r?`<rect x="${r[0]-1}" y="${r[1]-1}" width="${r[2]+2}" height="${r[3]+2}" rx="2" fill="#ffb23f" stroke="#7a3d00" stroke-width=".9" filter="url(#glow)"><animate attributeName="opacity" values="1;.55;1" dur="2.4s" repeatCount="indefinite"/></rect>`:'';
+}
+
+/* ---------- controls ---------- */
+function setView(st){S.view=st;save();deps=[];depsFor='';render();refreshSoon()}
+let timer;function refreshSoon(){clearTimeout(timer);refresh().finally(()=>{timer=setTimeout(loop,(own()?15000:30000)*(1+backoff))})}
+function loop(){refreshSoon()}
+const names=[...ORDER1,...LINE2_EAST.filter(n=>!ORDER1.includes(n))];
+for(const id of ['sHome','sWork']){$(id).innerHTML=names.map(n=>`<option>${esc(n)}</option>`).join('')}
+$('sHome').value=S.home;$('sWork').value=S.work;$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('scHome').value=S.sHome;$('scWork').value=S.sWork;
+$('sHome').onchange=e=>{S.home=e.target.value;save();setView(S.home)};
+$('sWork').onchange=e=>{S.work=e.target.value;save();setView(S.work)};
+$('wHome').oninput=e=>{S.wHome=Math.max(0,+e.target.value||0);save();render()};
+$('wWork').oninput=e=>{S.wWork=Math.max(0,+e.target.value||0);save();render()};
+$('key').onchange=e=>{S.key=e.target.value.trim()||'TEST';save();refreshSoon()};
+$('scHome').oninput=e=>{S.sHome=Math.max(0,+e.target.value||0);save();render()};
+$('scWork').oninput=e=>{S.sWork=Math.max(0,+e.target.value||0);save();render()};
+$('fut').checked=!!S.future;
+$('fut').onchange=e=>{S.future=e.target.checked;save();layout();drawMap();render()};
+$('clk').onchange=e=>{S.h12=e.target.value==='12';save();render()};
+$('bMode').onclick=()=>{S.mode=S.mode==='scooter'?'walk':'scooter';save();render()};
+$('bHome').onclick=()=>setView(S.home);$('bWork').onclick=()=>setView(S.work);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSoon()});
+
+$('hdr').innerHTML=ledText('SEATTLE');
+drawMap();render();refreshSoon();
+document.fonts?.ready.then(()=>{drawMap();render()});setInterval(render,1000);
+}
+</script>
+</body>
+</html>
