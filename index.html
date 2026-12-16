@@ -49,7 +49,10 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
 .leave b{font-size:1.5em;display:block;color:#ffd38a;margin-bottom:.25em}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
-.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+.btns>button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
+.btns>.iconbtn{flex:0 0 44px;min-width:44px}
+@media(max-width:600px){.btns>button{min-width:max-content}}
 button,select,input{font:700 15px Overpass,sans-serif;min-height:44px;border-radius:8px;border:2px solid #6b4524;background:#f1dcbd;color:var(--ink);padding:0 14px;cursor:pointer}
 input{width:100%;cursor:text}
 button[aria-pressed=true]{background:#3b2413;color:#f6e6cc}
