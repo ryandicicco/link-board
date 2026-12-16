@@ -1,0 +1,73 @@
+<img src="icon.png" width="72" alt="Link Board icon">
+
+# Link Board
+
+A live departure board for Seattle's Link light rail, styled like an LED station sign on a wood map. I made it so I can glance at it before heading out to work and know exactly when to leave.
+
+**Live:** https://ryandicicco.github.io/link-board/
+
+## What it does
+
+- **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted so the soonest train is on top.
+- **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out or says GO NOW.
+- **Live train map** of the 1 and 2 Lines. Each line has two lanes, one per direction, and trains keep right like the real thing. A steady dot means a train is stopped at a station, a blinking dot with an arrow means it's moving.
+- **Future lines** (3 Line, 4 Line, Everett, Tacoma Dome, Ballard, West Seattle, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
+- **LED font** for the clock, station name and departures, drawn on a real 5x7 dot grid. The clock colon blinks.
+- **Official Sound Transit line colors** and bullet style.
+- **Fits the screen** on a Mac, iPad or big monitor. Phones get a stacked layout.
+
+## Setup
+
+1. Open the live link above. On an iPad or iPhone, use Safari and tap **Share > Add to Home Screen** to get it as a full-screen app.
+2. Open **Settings** and paste your OneBusAway API key. It works with the public `TEST` key, but that one is shared by everyone and gets rate limited a lot. You can request a free personal key from Sound Transit.
+3. Set your home and work stations and your travel times.
+
+Your key and settings are saved in your own browser only. They are never part of this repo, so it's safe for the code to be public. You will need to paste the key once on each device or browser you use.
+
+## Settings
+
+| Setting | What it does |
+| --- | --- |
+| Home / Work station | Stations the Home and Work buttons jump to, and the trip the leave-by time is calculated for |
+| Walk / Scooter times | Minutes to get to each station. The Scooter / Walking button on the board picks which pair to use |
+| Show future lines and stations | Shows planned stations and lines on the map. Off by default |
+| Clock | 12-hour or 24-hour |
+| OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
+
+You can also tap any station on the map to see its departures.
+
+## Editing the map
+
+Everything is in one file, `index.html`. Near the top of the script there is an `EDIT ME` block:
+
+- `TRUNK` is the main north-south line, top to bottom. Stations marked `p:1` are planned.
+- `LINE2_EAST` is the 2 Line from Int'l District out to Redmond.
+- `BRANCHES` are planned spurs (Ballard, West Seattle). Each one starts at an existing station and steps out by `dx`/`dy` per stop.
+- `LINE4` is the 4 Line from South Kirkland to Issaquah.
+- A station written as `{n:'Name', prov:1}` is provisional and shows extra faint.
+
+Plans keep changing with funding, so these are easy to update.
+
+## How it works
+
+- Data comes from the [OneBusAway Puget Sound API](https://pugetsound.onebusaway.org/), the same feed behind Sound Transit's own real-time arrivals.
+- Departures come from `arrivals-and-departures-for-stop` for both platforms of the selected station. Times shown dim are schedule-only (no live prediction).
+- Train positions come from `trips-for-route` with live GPS. Trips with no vehicle reporting GPS are skipped so the map doesn't show "ghost" trains.
+- A train counts as stopped if its GPS is within about a platform's length of a station. Otherwise it gets placed between stations at its real position.
+- No build step, no framework, no server. It's a single HTML file.
+
+## Fonts
+
+- Line bullets use **Akzidenz-Grotesk Next Medium** if you have it installed (it's on Adobe Fonts), which is what Sound Transit uses. Otherwise they fall back to Archivo.
+- The LED text is drawn from a bitmap font built into the page, so it looks the same everywhere.
+- Map labels use Overpass.
+
+## Hardware version (someday)
+
+The plan is to turn this into a physical board with an Adafruit Matrix Portal S3, a HUB75 RGB LED panel for the departures and an addressable LED strip for the map. The 5x7 LED font in this page is the same one the panel would use.
+
+## Notes
+
+Not affiliated with Sound Transit. Line names, colors and bullets belong to Sound Transit and are used here for a personal, non-commercial project.
+
+Licensed under GPL-3.0. See `LICENSE`.
