@@ -464,7 +464,10 @@ function setView(st){S.view=st;save();deps=[];depsFor='';render();refreshSoon()}
 let timer;function refreshSoon(){clearTimeout(timer);refresh().finally(()=>{timer=setTimeout(loop,(own()?15000:30000)*(1+backoff))})}
 function loop(){refreshSoon()}
 const names=[...ORDER1,...LINE2_EAST.filter(n=>!ORDER1.includes(n))];
-const stationOpts='<option value="" disabled>Choose a station</option>'+names.map(n=>`<option>${esc(n)}</option>`).join('');
+/* Station pickers grouped by line, in track order */
+const shared=ORDER1.slice(0,ORDER1.indexOf("Int'l Dist/Chinatown")+1),only1=ORDER1.filter(n=>!shared.includes(n)),only2=LINE2_EAST.filter(n=>!ORDER1.includes(n));
+const grp=(label,list)=>`<optgroup label="${esc(label)}">${list.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`;
+const stationOpts='<option value="" disabled>Choose a station</option>'+grp('1/2 Lines',shared)+grp('1 Line',only1)+grp('2 Line',only2);
 for(const id of ['sHome','sWork','uHome','uWork'])$(id).innerHTML=stationOpts;
 $('sHome').value=S.home||'';$('sWork').value=S.work||'';$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('scHome').value=S.sHome;$('scWork').value=S.sWork;
 $('sHome').onchange=e=>{S.home=e.target.value;save();setView(S.home)};
