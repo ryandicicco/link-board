@@ -18,8 +18,8 @@ A live departure board for Seattle's Link light rail, styled like an LED station
 
 ## Setup
 
-1. Open the live link above. On an iPad or iPhone, use Safari and tap **Share > Add to Home Screen** to get it as a full-screen app.
-2. Open **Settings** and paste your OneBusAway API key. It works with the public `TEST` key, but that one is shared by everyone and gets rate limited a lot. You can request a free personal key from Sound Transit.
+1. Open the live link above. Tap **Share > Add to Home Screen** (iPhone/iPad) to get it as a full-screen app.
+2. Open **Settings** and paste your OneBusAway API key. It works with the public `TEST` key, but that one is shared by everyone and gets rate limited a lot. You can request a free personal key from Sound Transit by emailing oba_api_key@soundtransit.org, include your name, and acknowledge that you've read and agreed to the [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
 3. Set your home and work stations and your travel times.
 
 Your key and settings are saved in your own browser only. They are never part of this repo, so it's safe for the code to be public. You will need to paste the key once on each device or browser you use.
@@ -41,7 +41,7 @@ You can also tap any station on the map to see its departures.
 Everything is in one file, `index.html`. Near the top of the script there is an `EDIT ME` block:
 
 - `TRUNK` is the main north-south line, top to bottom. Stations marked `p:1` are planned.
-- `LINE2_EAST` is the 2 Line from Int'l District out to Redmond.
+- `LINE2_EAST` is the 2 Line from Int'l Dist/Chinatown out to Redmond. This interlines with the 1 Line between Lynnwood CC and Int'l Dist/Chinatown.
 - `BRANCHES` are planned spurs (Ballard, West Seattle). Each one starts at an existing station and steps out by `dx`/`dy` per stop.
 - `LINE4` is the 4 Line from South Kirkland to Issaquah.
 - A station written as `{n:'Name', prov:1}` is provisional and shows extra faint.
@@ -58,7 +58,7 @@ Plans keep changing with funding, so these are easy to update.
 
 ## Fonts
 
-- Line bullets use **Akzidenz-Grotesk Next Medium** if you have it installed (it's on Adobe Fonts), which is what Sound Transit uses. Otherwise they fall back to Archivo.
+- Line bullets use **Akzidenz-Grotesk Next Medium** if you have it installed (available on Adobe Fonts), which is what Sound Transit uses. Otherwise they fall back to Archivo.
 - The LED text is drawn from a bitmap font built into the page, so it looks the same everywhere.
 - Map labels use Overpass.
 
@@ -68,6 +68,6 @@ The plan is to turn this into a physical board with an Adafruit Matrix Portal S3
 
 ## Notes
 
-Not affiliated with Sound Transit. Line names, colors and bullets belong to Sound Transit and are used here for a personal, non-commercial project.
+Not affiliated with or endorsed by Sound Transit. Line names, colors and bullet icons belong to Sound Transit and are used here for a personal, non-commercial project.
 
 Licensed under GPL-3.0. See `LICENSE`.
