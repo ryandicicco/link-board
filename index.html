@@ -521,16 +521,20 @@ function tripFor(st){
 }
 const ORDER1=live.map(s=>s.n);
 const ORDER2=[...live.slice(iLyn,iIDC+1).map(s=>s.n),...LINE2_EAST];
+const BUFFER=2; // minutes of slack at the station so you're on the platform before the train pulls in
 function renderLeave(mine,groups){
   const el=$('leave');
-  if(mine&&depsFor!==S.view){el.innerHTML=`<b>${ledText('...')}</b>${ledText('Waiting for live times')}`;return}
-  if(!mine){el.innerHTML=`<span>${ledText(`Showing ${SHORT[S.view]||S.view}.`)}</span><span style="display:block;font-size:.8em;opacity:.8;margin-top:.3em">${ledText(S.home&&S.work?'Tap Home or Work for a leave-by time.':'Set your home and work stations for a leave-by time.')}</span>`;return}
+  // The LED words are drawn as pictures, so give the panel a plain-text label for screen readers.
+  const show=(head,sub,html)=>{el.setAttribute('aria-label',head?`${head}. ${sub}`:sub);el.innerHTML=html||`<b>${ledText(head)}</b>${ledText(sub)}`};
+  if(mine&&depsFor!==S.view)return show('...','Waiting for live times');
+  if(!mine){const a=`Showing ${SHORT[S.view]||S.view}.`,b=S.home&&S.work?'Tap Home or Work for a leave-by time.':'Set your home and work stations for a leave-by time.';
+    return show('',`${a} ${b}`,`<span>${ledText(a)}</span><span style="display:block;font-size:.8em;opacity:.8;margin-top:.3em">${ledText(b)}</span>`)}
   const g=(groups[mine.line+'|'+mine.head]||[]).sort((a,b)=>a.t-b.t);
-  const next=g.find(x=>x.m>=mine.walk);
+  const need=mine.walk+BUFFER,next=g.find(x=>x.m>=need); // only trains you can reach with BUFFER minutes to spare
   const to=SHORT[mine.dest]||mine.dest;
-  if(!next){el.innerHTML=`<b>${ledText('NO TRAINS')}</b>${ledText(`No ${mine.line} Line trains to ${to} in the next hour`)}`;return}
-  const left=next.m-mine.walk;
-  el.innerHTML=`<b>${ledText(left<=0?'GO NOW':`LEAVE IN ${left} MIN`)}</b>${ledText(`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'})`)}`;
+  if(!next)return show('NO TRAINS',`No ${mine.line} Line trains to ${to} in the next hour`);
+  const left=next.m-need;
+  show(left<=0?'GO NOW':`LEAVE IN ${left} MIN`,`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'} + ${BUFFER} spare)`);
 }
 /* Place a train from its GPS fix: snap to a station if within a platform length, else interpolate along the segment it's on. */
 const AT_M=150;
