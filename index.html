@@ -75,7 +75,7 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .repo{position:fixed;right:12px;bottom:8px;display:flex;align-items:center;gap:5px;font:600 12px Overpass,sans-serif;color:#d9b98f;opacity:.55;text-decoration:none;padding:6px 8px;border-radius:6px;z-index:5}
 .repo:hover,.repo:focus-visible{opacity:1}
 .repo svg{width:14px;height:14px}
-@media(max-width:820px){.repo{position:static;justify-self:end;margin-top:6px}}
+@media(max-width:820px){body{align-content:center;row-gap:8px}.repo{position:static;justify-self:end;margin:0;padding:2px 8px}}
 .badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:8px;border-radius:10px;background:#e8890c;color:#1b120a;font:800 12px Overpass,sans-serif}
 .badge[hidden]{display:none}
 .alertcard{display:flex!important;flex-direction:column;width:min(560px,100%)!important;max-height:min(85vh,85dvh);overflow:hidden}
@@ -664,7 +664,8 @@ function fit(){
     const svg=document.querySelector('.mapwrap svg');if(!svg)return;
     svg.style.maxHeight='';
     const rest=BOARD.offsetHeight-svg.getBoundingClientRect().height;
-    svg.style.maxHeight=Math.max(240,vh-24-rest)+'px';
+    const link=document.querySelector('.repo'),lh=link?link.offsetHeight+8:0; // leave room for the GitHub link under the board
+    svg.style.maxHeight=Math.max(240,vh-24-rest-lh)+'px';
     return}
   {const svg=document.querySelector('.mapwrap svg');if(svg)svg.style.maxHeight=''}
   BOARD.style.width=DESIGN_W+'px';
