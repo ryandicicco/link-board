@@ -9,8 +9,8 @@ A live departure board for Seattle's Link light rail, styled like an LED station
 ## What it does
 
 - **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted so the soonest train is on top.
-- **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out or says GO NOW.
-- **Live train map** of the 1 and 2 Lines. Each line has two lanes, one per direction, and trains keep right like the real thing. A steady dot means a train is stopped at a station, a blinking dot with an arrow means it's moving.
+- **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out (LEAVE IN # MIN) or says GO NOW.
+- **Live train map** of the 1 and 2 Lines. Each line has two lanes, one per direction, and trains keep right like the real thing. A steady dot means a train is stopped at a station and a blinking dot with an arrow means it's moving.
 - **Service alerts** for the whole 1 and 2 Lines, no matter which station you're looking at. The Alerts button shows an amber count when something affects travel (delays, single tracking, closures). Minor notices like escalator outages are listed separately and don't count toward the badge.
 - **Future lines** (3 Line, 4 Line, Everett, Tacoma Dome, Ballard, West Seattle, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
 - **LED font** for the clock, station name and departures, drawn on a real 5x7 dot grid. The clock colon blinks.
@@ -59,11 +59,11 @@ Plans keep changing with funding, so these are easy to update.
 - Alerts come from Sound Transit's own [GTFS-realtime alerts feed](https://s3.amazonaws.com/st-service-alerts-prod/alerts_pb.json), which has every alert systemwide in one file and needs no API key. The board keeps the ones for the 1 and 2 Lines that are active right now, and checks again every 2 minutes. An alert counts as affecting travel if Sound Transit marks it as a delay, detour, reduced or suspended service, or if its text mentions things like delays or single tracking.
 - Train positions come from `trips-for-route` with live GPS. Trips with no vehicle reporting GPS are skipped so the map doesn't show "ghost" trains.
 - A train counts as stopped if its GPS is within about a platform's length of a station. Otherwise it gets placed between stations at its real position.
-- No build step, no framework, no server. It's a single HTML file.
+- No build, framework, or server required, as it's a single HTML file.
 
 ## Fonts
 
-- Line bullets use **Akzidenz-Grotesk Next Pro Medium**, what Sound Transit uses, loaded through an Adobe Fonts web project so it should work on any device. If that can't load, it tries a locally installed copy, then falls back to Archivo.
+- Line bullets use **Akzidenz-Grotesk Next Pro Medium** (what Sound Transit uses), loaded through an Adobe Fonts web project so it should work on any device. If that can't load, it tries a locally installed copy, then falls back to Archivo.
 - The LED text is drawn from a bitmap font built into the page, so it looks the same everywhere.
 - Map labels use Overpass.
 
