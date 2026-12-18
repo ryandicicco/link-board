@@ -44,6 +44,10 @@ At the bottom of Settings, **Run setup again** reopens the setup card with your 
 
 You can also tap any station on the map to see its departures.
 
+## Test mode
+
+Add `?test` to the end of the address (like `.../link-board/?test`) to get a hidden **Test: pretend I'm at** picker in Settings. Pick any station and the board acts as if you're standing on that platform, so you can try the at-the-station panel and Where to? from anywhere. It doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while it's on, and it resets when you close the tab.
+
 ## Privacy
 
 There's no account, no analytics, no tracking, and no server of my own behind this. It's a single web page that runs entirely in your browser.
