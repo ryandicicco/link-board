@@ -19,7 +19,7 @@ A live departure board for Seattle's Link light rail, styled like an LED station
 - **Future lines** (3 Line, 4 Line, Everett, Tacoma Dome, Ballard, West Seattle, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
 - **LED font** for the clock, station name and departures, drawn on a real 5x7 dot grid. The clock colon blinks.
 - **Official Sound Transit line colors** and bullet style.
-- **Fits the screen** on a Mac, iPad or big monitor. Phones get a stacked layout.
+- **Fits the screen** on a Mac, iPad or big monitor. Phones get a stacked layout: the departures and leave-by time fit on screen, and the map sits below at full width (scroll down), with a **Full screen** button to open it on its own.
 
 ## Setup
 
