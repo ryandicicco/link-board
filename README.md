@@ -50,6 +50,10 @@ You can also tap any station on the map to see its departures.
 
 Tap the clock 5 times in a quick burst (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The 5 taps work from a home-screen web app too, and test mode stays on until you tap the clock 5 times again. Pick any station and the board acts as if you're standing on that platform, so you can try the platform view and the nearest-station start of Where to from anywhere. It doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're pretending, and the pretend station resets when you close the tab or app.
 
+## iPhone app
+
+There's a small iOS app in [`ios/`](ios/) that shows the board full screen, keeps the screen awake properly, and picks up board changes on its own. It installs free from Xcode. See [ios/README.md](ios/README.md).
+
 ## Privacy
 
 There's no account, no analytics, no tracking, and no server of my own behind this. It's a single web page that runs entirely in your browser.

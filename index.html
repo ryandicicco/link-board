@@ -792,7 +792,10 @@ $('fut').checked=!!S.future;
 /* Keep screen awake (Screen Wake Lock API). Browsers drop the lock when the tab is hidden, so it is taken again on return. */
 let wakeLockObj=null;
 const awakeNote=t=>{$('awakeNote').textContent=t?`(${t})`:''};
+/* Inside the iOS app (ios/ folder), the app keeps the screen on natively, which is more reliable than the Wake Lock API there. */
+const NATIVE=window.webkit?.messageHandlers?.linkboard;
 async function wake(){
+  if(NATIVE){NATIVE.postMessage({awake:!!S.awake});awakeNote(S.awake?'on':'');return}
   if(!S.awake){awakeNote('');return}
   if(!('wakeLock' in navigator)){awakeNote(location.protocol==='file:'?'works on the web link, not a local file':'not supported in this browser');return}
   if(document.hidden||wakeLockObj)return;
@@ -801,7 +804,7 @@ async function wake(){
     wakeLockObj.addEventListener('release',()=>{wakeLockObj=null;if(S.awake)awakeNote(document.hidden?'':'tap the board to turn back on')});
   }catch(e){wakeLockObj=null;awakeNote('tap the board to turn on')}
 }
-async function sleepOK(){if(wakeLockObj){try{await wakeLockObj.release()}catch(e){}wakeLockObj=null}awakeNote('')}
+async function sleepOK(){if(NATIVE){NATIVE.postMessage({awake:false});awakeNote('');return}if(wakeLockObj){try{await wakeLockObj.release()}catch(e){}wakeLockObj=null}awakeNote('')}
 $('awake').checked=!!S.awake;
 $('awake').onchange=e=>{S.awake=e.target.checked;save();S.awake?wake():sleepOK()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
