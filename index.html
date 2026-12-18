@@ -931,8 +931,16 @@ function fit(){
     const link=document.querySelector('.repo'),lh=link?link.offsetHeight+8:0; // leave room for the GitHub link under the board
     svg.style.maxHeight=Math.max(150,vh-24-rest-lh)+'px';
     return}
-  {const svg=document.querySelector('.mapwrap svg');if(svg)svg.style.maxHeight=''}
+  const svg=document.querySelector('.mapwrap svg');if(svg)svg.style.maxHeight='';
   BOARD.style.width=DESIGN_W+'px';
+  // If the window is wider than the board's shape (lots of text in the panels makes it tall), widen the layout instead of
+  // shrinking everything: the text wraps into fewer lines and the board fills the width. The map keeps its height.
+  const A=(vw-24)/(vh-48);
+  if(BOARD.offsetWidth/BOARD.offsetHeight<A-.02){
+    if(svg)svg.style.maxHeight=svg.getBoundingClientRect().height/(zoomNow||1)+'px';
+    let W=DESIGN_W;
+    for(let i=0;i<4;i++){const next=Math.min(DESIGN_W*1.7,Math.round(A*BOARD.offsetHeight));if(Math.abs(next-W)<4)break;W=Math.max(DESIGN_W,next);BOARD.style.width=W+'px'}
+  }
   const w=BOARD.offsetWidth,h=BOARD.offsetHeight;
   const z=Math.max(.5,Math.min((vw-24)/w,(vh-48)/h)); // leave room for the GitHub link
   if(Math.abs(z-zoomNow)>.01){zoomNow=z;BOARD.style.zoom=z}
