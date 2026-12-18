@@ -8,7 +8,7 @@ A live departure board for Seattle's Link light rail, styled like an LED station
 
 ## What it does
 
-- **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted so the soonest train is on top.
+- **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted so the soonest train is on top. When the next train is an hour or more away (overnight, before the first train), the board shows its scheduled time instead, like `5:04 AM`, and the leave-by panel says when to leave.
 - **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out (LEAVE IN # MIN) or says GO NOW. It also builds in spare minutes at the station (2 by default, adjustable in Settings), so you're on the platform before the train pulls in.
 - **Two tabs: Commute and Where to.** The board remembers which one you were on.
   - **Commute** is the leave-by countdown between your home and work stations. With the location setting on, it opens to whichever of the two is closer, and once you're standing on that platform (a 📍 YOU'RE HERE tag shows up) it switches from LEAVE IN to NEXT TRAIN IN # MIN.
@@ -105,7 +105,7 @@ Plans keep changing with funding, so these are easy to update.
 ## How it works
 
 - Data comes from the [OneBusAway Puget Sound API](https://pugetsound.onebusaway.org/), the same feed behind Sound Transit's own real-time arrivals.
-- Departures come from `arrivals-and-departures-for-stop` for both platforms of the selected station. Times shown dim are schedule-only (no live prediction).
+- Departures come from `arrivals-and-departures-for-stop` for both platforms of the selected station. Times shown dim are schedule-only (no live prediction). If a direction has nothing in the next 75 minutes, the board looks up to 10 hours ahead for the first scheduled train (checked every 10 minutes).
 - Alerts come from Sound Transit's own [GTFS-realtime alerts feed](https://s3.amazonaws.com/st-service-alerts-prod/alerts_pb.json), which has every alert systemwide in one file and needs no API key. The board keeps the ones for the 1 and 2 Lines that are active right now, and checks again every 2 minutes. An alert counts as affecting travel if Sound Transit marks it as a delay, detour, reduced or suspended service, or if its text mentions things like delays or single tracking.
 - Train positions come from `trips-for-route` with live GPS. Trips with no vehicle reporting GPS are skipped so the map doesn't show "ghost" trains.
 - A train counts as stopped if its GPS is within about a platform's length of a station. Otherwise it gets placed between stations at its real position.

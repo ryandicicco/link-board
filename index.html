@@ -467,7 +467,7 @@ async function get(path,params={}){
   try{const r=await fetch(u,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);const j=await r.json();if(j.code!==200)throw new Error(j.text||'API '+j.code);return j.data}
   finally{clearTimeout(t)}
 }
-let deps=[],depsFor='',trains=[],lastOk=0,err='';
+let far=null,deps=[],depsFor='',trains=[],lastOk=0,err='';
 async function loadDeps(){
   const st=S.view,ids=PLATFORMS[st]||[];const seen=new Set(),out=[];
   for(const id of ids){
@@ -483,6 +483,25 @@ async function loadDeps(){
   // Drop leftover schedule-only trips: the feed often lists a scheduled trip with no train on it right next to
   // the live train actually running that slot. Trains on the same line and direction can't pass each other, so any
   // schedule-only trip due before the last live train going the same way isn't real. Later scheduled trips stay.
+  // Late night / early morning: if a line and direction that stops here has nothing in the next 75 min,
+  // look up to 10 hours ahead so the board can show when the first train is scheduled. Cached for 10 min.
+  const want=[];for(const [line,order] of [['1',ORDER1],['2',ORDER2]])if(order.includes(st))for(const h of [order[0],order[order.length-1]])if(h!==st)want.push(line+'|'+h);
+  const have=new Set(out.map(d=>d.line+'|'+d.head)),missing=want.filter(k=>!have.has(k));
+  if(missing.length){
+    if(!(far&&far.st===st&&Date.now()-far.at<600000)){
+      const got=[];
+      for(const id of ids){
+        const d=await get(`arrivals-and-departures-for-stop/${id}.json`,{minutesBefore:0,minutesAfter:600});
+        for(const a of d.entry.arrivalsAndDepartures){const line=ROUTES[a.routeId];if(!line||a.tripHeadsign===st)continue;
+          got.push({line,head:a.tripHeadsign,t:a.scheduledDepartureTime||a.scheduledArrivalTime,live:false,trip:a.tripId})}
+      }
+      far={st,at:Date.now(),list:got};
+    }
+    for(const k of missing){
+      const later=far.list.filter(d=>d.line+'|'+d.head===k&&d.t>Date.now()&&!seen.has(d.trip)).sort((a,b)=>a.t-b.t).slice(0,2);
+      for(const d of later)out.push({line:d.line,head:d.head,t:d.t,live:false});
+    }
+  }
   const lastLive={};for(const d of out)if(d.live){const k=d.line+'|'+d.head;lastLive[k]=Math.max(lastLive[k]||0,d.t)}
   const clean=out.filter(d=>d.live||!(d.t<=(lastLive[d.line+'|'+d.head]||0)));
   if(S.view===st){deps=clean;depsFor=st}
@@ -573,6 +592,11 @@ function ledWord(w,colonOff){
 }
 function ledText(str,colonOff){return String(str).split(' ').map(w=>ledWord(w,colonOff)).join(' ')}
 const mins=t=>Math.floor((t-Date.now())/60000);
+/* Trains an hour or more away (overnight, before the first train) show the scheduled clock time instead of minutes. */
+const FAR=60;
+function clk(t){const d=new Date(t),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return S.h12?`${h%12||12}:${m} ${h<12?'AM':'PM'}`:`${String(h).padStart(2,'0')}:${m}`}
+const whenX=x=>x.m<=0?'now':x.m>=FAR?`at ${clk(x.t)}`:`in ${x.m} min`;
+const headX=x=>x.m<=0?'TRAIN ARRIVING NOW':x.m>=FAR?`NEXT TRAIN AT ${clk(x.t)}`:`NEXT TRAIN IN ${x.m} MIN`;
 function render(){
   const now=new Date();
   {const h=now.getHours(),m=String(now.getMinutes()).padStart(2,'0');
@@ -588,10 +612,10 @@ function render(){
   const keys=Object.keys(groups).sort((a,b)=>first(a)-first(b)); // soonest train on top, like the station signs
   $('rows').innerHTML=depsFor!==st?`<div class="row"><span></span><span class="d">${ledText('...')}</span><span></span></div>`:
     keys.length?keys.map(k=>{
-      const g=groups[k].sort((a,b)=>a.t-b.t).slice(0,2),[line,head]=k.split('|');
+      const g=groups[k].sort((a,b)=>a.t-b.t).slice(0,2).filter((x,i)=>!(i&&x.m>=FAR)),[line,head]=k.split('|');
       const dr=WHERE()&&S.wTo&&S.wTo!==st?routeFor(st,S.wTo):null;
       const isMine=WHERE()?(dr?dr.first.some(o=>o.line+'|'+o.head===k):!!(pick&&pick.st===st&&pick.k===k)):mine&&line===mine.line&&head===mine.head;
-      const ms=g.map(x=>`<span class="${x.live?'':'sched'}">${ledText(x.m<=0?'Now':x.m)}</span>`).join(ledText(',')+' ');
+      const ms=g.map(x=>`<span class="${x.live?'':'sched'}">${ledText(x.m<=0?'Now':x.m>=FAR?clk(x.t):x.m)}</span>`).join(ledText(',')+' ');
       return `<div class="row l${line}${isMine?' mine':''}${WHERE()?' pickable':''}" data-k="${esc(k)}"${WHERE()?` role="button" tabindex="0" aria-pressed="${!!isMine}"`:''}><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m">${ms}</span></div>`;
     }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
   $('status').innerHTML=esc(err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…')+(S.autoLoc&&locBad&&!fakeAt?` · <span class="locwarn">${WARN}Location unknown</span>`:'')+(fakeAt?` · <span class="locwarn">TEST: at ${esc(SHORT[fakeAt]||fakeAt)}</span>`:'');
@@ -643,29 +667,29 @@ function renderPlatform(mine,groups,show){
   if(depsFor!==S.view)return show('...','Waiting for live times');
   const k=mine.line+'|'+mine.head,H=SHORT[mine.head]||mine.head,g=(groups[k]||[]).slice().sort((a,b)=>a.t-b.t);
   const where=`toward ${H} to ${SHORT[mine.dest]||mine.dest}`;
-  if(!g.length)return show('NO TRAINS',`No ${mine.line} Line trains ${where} in the next hour`);
-  const [n,f]=g,when=m=>m<=0?'now':`in ${m} min`;
-  show(n.m<=0?'TRAIN ARRIVING NOW':`NEXT TRAIN IN ${n.m} MIN`,`Catch the ${mine.line} Line ${where} ${when(n.m)}.`+(f?` The following ${H}-bound train is ${when(f.m)}.`:''));
+  if(!g.length)return show('NO TRAINS',`No ${mine.line} Line trains ${where} coming up`);
+  const [n,f]=g;
+  show(headX(n),`Catch the ${mine.line} Line ${where} ${whenX(n)}.`+(f?` The following ${H}-bound train is ${whenX(f)}.`:''));
 }
 /* Where to mode: next trains from the From station toward wherever you're going (no travel time, just the trains). */
 function renderWhere(groups,show){
   if(depsFor!==S.view)return show('...','Waiting for live times');
-  const D=x=>SHORT[x]||x,when=m=>m<=0?'now':`in ${m} min`,head=m=>m<=0?'TRAIN ARRIVING NOW':`NEXT TRAIN IN ${m} MIN`;
+  const D=x=>SHORT[x]||x;
   if(S.wTo&&S.wTo!==S.view){
     const r=routeFor(S.view,S.wTo),to=D(S.wTo);
     if(!r)return show('NO ROUTE',`Couldn't find a Link route to ${to}`);
     const g=r.first.map(o=>o.line+'|'+o.head).flatMap(k=>(groups[k]||[]).map(x=>({...x,k}))).sort((a,b)=>a.t-b.t);
-    if(!g.length)return show('NO TRAINS',`No trains toward ${to} in the next hour`);
+    if(!g.length)return show('NO TRAINS',`No trains toward ${to} coming up`);
     const [n,f]=g,[nl,nh]=n.k.split('|');
-    let sub=r.then?`Catch the ${nl} Line toward ${D(nh)} ${when(n.m)}, then switch at ${D(r.x)} to the ${r.then.line} Line toward ${D(r.then.head)} to ${to}.`
-                  :`Catch the ${nl} Line toward ${D(nh)} to ${to} ${when(n.m)}.`;
-    if(f){const [fl,fh]=f.k.split('|');sub+=f.k===n.k?` The following ${D(nh)}-bound train is ${when(f.m)}.`:` The following one is the ${fl} Line toward ${D(fh)} ${when(f.m)}.`}
-    return show(head(n.m),sub);
+    let sub=r.then?`Catch the ${nl} Line toward ${D(nh)} ${whenX(n)}, then switch at ${D(r.x)} to the ${r.then.line} Line toward ${D(r.then.head)} to ${to}.`
+                  :`Catch the ${nl} Line toward ${D(nh)} to ${to} ${whenX(n)}.`;
+    if(f){const [fl,fh]=f.k.split('|');sub+=f.k===n.k?` The following ${D(nh)}-bound train is ${whenX(f)}.`:` The following one is the ${fl} Line toward ${D(fh)} ${whenX(f)}.`}
+    return show(headX(n),sub);
   }
   if(pick&&pick.st===S.view){
     const [line,h]=pick.k.split('|'),H=D(h),g=(groups[pick.k]||[]).slice().sort((a,b)=>a.t-b.t);
-    if(!g.length)return show('NO TRAINS',`No ${line} Line trains toward ${H} in the next hour`);
-    const [n,f]=g;return show(head(n.m),`Catch the ${line} Line toward ${H} ${when(n.m)}.`+(f?` The following ${H}-bound train is ${when(f.m)}.`:''));
+    if(!g.length)return show('NO TRAINS',`No ${line} Line trains toward ${H} coming up`);
+    const [n,f]=g;return show(headX(n),`Catch the ${line} Line toward ${H} ${whenX(n)}.`+(f?` The following ${H}-bound train is ${whenX(f)}.`:''));
   }
   show('WHERE TO?','Choose a station below, or tap a train above.');
 }
@@ -687,8 +711,9 @@ function renderLeave(mine,groups){
   const g=(groups[mine.line+'|'+mine.head]||[]).sort((a,b)=>a.t-b.t);
   const spare=+S.buffer||0,need=mine.walk+spare,next=g.find(x=>x.m>=need); // only trains you can reach with that many minutes to spare (Settings > Spare time at station)
   const to=SHORT[mine.dest]||mine.dest;
-  if(!next)return show('NO TRAINS',`No ${mine.line} Line trains to ${to} in the next hour`);
+  if(!next)return show('NO TRAINS',`No ${mine.line} Line trains to ${to} coming up`);
   const left=next.m-need;
+  if(next.m>=FAR)return show(`LEAVE AT ${clk(next.t-need*60000)}`,`Catch the ${mine.line} Line to ${to} at ${clk(next.t)} (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'}${spare?`, ${spare} spare`:''})`);
   show(left<=0?'GO NOW':`LEAVE IN ${left} MIN`,`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'}${spare?`, ${spare} spare`:''})`);
 }
 /* Place a train from its GPS fix: snap to a station if within a platform length, else interpolate along the segment it's on. */
