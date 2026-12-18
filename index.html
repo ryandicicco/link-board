@@ -402,7 +402,7 @@ function drawMap(){
   // Lake Washington + Mercer Island: ST Water Blue / Parks Green deepened toward Wave Teal so they hold their own against the wood
   s+=`<rect x="${TX+90}" y="${yI-ROW*4.1}" width="72" height="${ROW*10}" rx="16" fill="#7DB9D2" stroke="#007297" stroke-opacity=".55" stroke-width="1"/>`;
   s+=`<rect x="${TX+116}" y="${yI-ROW*1.9}" width="20" height="${ROW*4.7}" rx="9" fill="#A3C97F" stroke="#5c7f3f" stroke-opacity=".55" stroke-width=".8"/>`;
-  s+=`<text class="area" x="${TX-30}" y="${Y['Mountlake Terrace']+4}" text-anchor="end">Seattle</text>`;
+  s+=`<text class="area" x="${TX-16}" y="${Y['Mountlake Terrace']+4}" text-anchor="end">Seattle</text>`;
   s+=`${S.future?`<text class="area" x="${SBX-16}" y="${yI-88}" text-anchor="end">Bellevue</text>`:`<text class="area" x="${SBX+17}" y="${yI+ROW*2.2}">Bellevue</text>`}`;
   // channel the strips sit in
   const chan=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2a1a0e" stroke-width="12" stroke-linejoin="round" stroke-linecap="butt"/>`;
@@ -450,9 +450,9 @@ function drawMap(){
   TRUNK.forEach(t=>{
     const isIDC=t.n==="Int'l Dist/Chinatown";
     if(t.p){if(!S.future)return;const x=(Y[t.n]<live[0].y||Y[t.n]>live[live.length-1].y)?TX:TX-D;s+=stationDot(x,t.y,1)+label(TX,t.y,t.n,'right',1);return}
-    s+=`<g class="hit" data-st="${esc(t.n)}"><rect x="${isIDC?TX-110:TX-10}" y="${t.y-7}" width="${isIDC?118:135}" height="14" fill="transparent"/>`;
+    s+=`<g class="hit" data-st="${esc(t.n)}"><rect x="${isIDC?TX-62:TX-10}" y="${isIDC?t.y-11:t.y-7}" width="${isIDC?70:135}" height="${isIDC?24:14}" fill="transparent"/>`;
     s+=P2[t.n]?platFor(t.n,TX-D-5,t.y-2.3,2*D+10,4.6):platFor(t.n,TX-D-4.5,t.y-2.3,9,4.6);
-    s+=label(isIDC?TX-D-1.5:TX+D+1.5,t.y,t.n,isIDC?'left':'right')+'</g>';
+    s+=(isIDC?`<text class="lbl" x="${TX-D-10.5}" y="${t.y-1.6}" text-anchor="end">Int'l Dist/<tspan x="${TX-D-10.5}" dy="10.4">Chinatown</tspan></text>`:label(TX+D+1.5,t.y,t.n,'right'))+'</g>'; // two lines so the map isn't padded out on the left
   });
   // 2 Line east
   LINE2_EAST.forEach((n,i)=>{
@@ -464,7 +464,7 @@ function drawMap(){
   });
   {const lx=SBX-30,ly=H-58;
    s+=`<g transform="translate(${lx} ${ly})"><circle cx="0" cy="0" r="3.6" fill="#d6f0ff" stroke="#00A0DF" stroke-width="1.4"/><text class="lbl" x="11" y="3.4">Train stopped at a station</text>`+
-      `<g transform="translate(0 18)"><circle r="3" fill="#00A0DF"/><path d="M4.2,-2.6 L7.6,0 L4.2,2.6Z" fill="#00A0DF"/></g><text class="lbl" x="11" y="21.4">Moving (blinks, arrow = direction)</text><text class="lbl" x="-4" y="40" style="font-weight:500">Each line has 2 lanes: trains keep right</text></g>`;}
+      `<g transform="translate(0 18)"><circle r="3" fill="#00A0DF"/><path d="M4.2,-2.6 L7.6,0 L4.2,2.6Z" fill="#00A0DF"/></g><text class="lbl" x="11" y="21.4">Moving (blinks, arrow = direction)</text><text class="lbl" x="-4" y="40" style="font-weight:500">Each line has 2 lanes:<tspan x="-4" dy="11.5">trains keep right</tspan></text></g>`;}
   s+=`<g id="here"></g><g id="trains" filter="url(#glow)"></g>`;
   const svg=$('map');svg.classList.toggle('roomy',!S.future);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   try{const b=svg.getBBox();if(b.width)svg.setAttribute('viewBox',`${(b.x-8).toFixed(1)} ${(b.y-8).toFixed(1)} ${(b.width+16).toFixed(1)} ${(b.height+16).toFixed(1)}`)}catch(e){}
