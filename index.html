@@ -60,7 +60,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .row .sched{opacity:.55}
 .leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
 .leave b{font-size:1.5em;display:block;color:#ffd38a;margin-bottom:.25em}
-@media(max-width:600px){.leave{font-size:16px}.leave b{font-size:1.4em}}
+.leave.long{font-size:clamp(16px,2.1vw,21px)}.leave.long b{font-size:1.86em} /* long directions: smaller body text, same-size heading */
+@media(max-width:600px){.leave{font-size:16px}.leave b{font-size:1.4em}.leave.long{font-size:14.5px}.leave.long b{font-size:1.545em}}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
 #clock{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#f1dcbd;color:#2a1a0e;border:2px solid #6b4423;font:700 14px Overpass,sans-serif;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
@@ -709,7 +710,7 @@ $('rows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 function renderLeave(mine,groups){
   const el=$('leave');
   // The LED words are drawn as pictures, so give the panel a plain-text label for screen readers.
-  const show=(head,sub,html)=>{el.setAttribute('aria-label',head?`${head}. ${sub}`:sub);el.innerHTML=html||`<b>${ledText(head)}</b>${ledText(sub)}`};
+  const show=(head,sub,html)=>{el.setAttribute('aria-label',head?`${head}. ${sub}`:sub);el.classList.toggle('long',String(sub).length>95);el.innerHTML=html||`<b>${ledText(head)}</b>${ledText(sub)}`};
   if(WHERE())return renderWhere(groups,show);
   if(atHere()&&mine)return renderPlatform(mine,groups,show);
   if(awayHere()){const gd=goDest(),here=SHORT[S.view]||S.view;
@@ -929,7 +930,7 @@ function fit(){
     svg.style.maxHeight='';
     const rest=BOARD.offsetHeight-svg.getBoundingClientRect().height;
     const link=document.querySelector('.repo'),lh=link?link.offsetHeight+8:0; // leave room for the GitHub link under the board
-    svg.style.maxHeight=Math.max(150,vh-24-rest-lh)+'px';
+    svg.style.maxHeight=Math.max(110,vh-24-rest-lh)+'px';
     return}
   const svg=document.querySelector('.mapwrap svg');if(svg)svg.style.maxHeight='';
   BOARD.style.width=DESIGN_W+'px';
