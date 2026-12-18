@@ -703,7 +703,7 @@ function renderPlatform(mine,groups,show){
   const where=`toward ${H} to ${SHORT[mine.dest]||mine.dest}`;
   if(!g.length)return show('NO TRAINS',`No ${mine.line} Line trains ${where} coming up`);
   const [n,f]=g;
-  show(headX(n),`${mine.line} Line ${where}.`+(f?` Next one ${whenX(f)}.`:''));
+  show(headX(n),`${mine.line} Line ${where}.`+(f?` The one after comes ${whenX(f)}.`:''));
 }
 /* Where to mode: next trains from the From station toward wherever you're going (no travel time, just the trains). */
 /* Next trains from the station on screen to dest (a transfer if needed). Used by Where to, and by Commute when you're at another station. */
@@ -718,7 +718,7 @@ function routeTo(dest,groups,show,label){
   // Short on purpose: the heading already says when. Which train, where to transfer, then when the next one is.
   let sub=r.then?`${nl} Line toward ${D(nh)}, then transfer at ${D(r.x)} to the ${r.then.line} Line toward ${D(r.then.head)}.`
                 :`${nl} Line toward ${D(nh)}${label?` to ${to}`:''}.`;
-  if(f){const [fl,fh]=f.k.split('|');sub+=f.k===n.k?` Next one ${whenX(f)}.`:` Or the ${fl} Line ${whenX(f)}.`}
+  if(f){const [fl,fh]=f.k.split('|');sub+=f.k===n.k?` The one after comes ${whenX(f)}.`:` Or the ${fl} Line ${whenX(f)}.`}
   return show(headX(n),sub);
 }
 function renderWhere(groups,show){
@@ -728,7 +728,7 @@ function renderWhere(groups,show){
   if(pick&&pick.st===S.view){
     const [line,h]=pick.k.split('|'),H=D(h),g=(groups[pick.k]||[]).slice().sort((a,b)=>a.t-b.t);
     if(!g.length)return show('NO TRAINS',`No ${line} Line trains toward ${H} coming up`);
-    const [n,f]=g;return show(headX(n),`${line} Line toward ${H}.`+(f?` Next one ${whenX(f)}.`:''));
+    const [n,f]=g;return show(headX(n),`${line} Line toward ${H}.`+(f?` The one after comes ${whenX(f)}.`:''));
   }
   show('WHERE TO?','Pick a To station or tap one on the map, or tap a train above.');
 }
