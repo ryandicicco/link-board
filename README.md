@@ -34,13 +34,36 @@ Your key and settings are saved in your own browser only. They are never part of
 | Spare time at station | Extra minutes the leave-by time keeps in hand once you get to the station (2 by default, 0 to 15) |
 | Show future lines and stations | Shows planned stations and lines on the map. Off by default |
 | Keep screen awake | Stops the screen from dimming or sleeping while the board is open. Works on the live link (not a local file) in Chrome and Safari, including Add to Home Screen on iPad |
-| Pick Home or Work by my location | Off by default. When on, the board shows whichever of your two stations you're closer to each time you open it. Your location is only compared to the two stations on your device and is never sent anywhere. Tapping Home or Work yourself overrides it for 20 minutes |
+| Pick Home or Work by my location | Off by default. When on, the board shows whichever of your two stations you're closer to each time you open it. Your location is only compared to the two stations on your device and is never sent anywhere. See [Privacy](#privacy). Tapping Home or Work yourself overrides it for 20 minutes |
 | Clock | 12-hour or 24-hour |
 | OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
 
 At the bottom of Settings, **Run setup again** reopens the setup card with your current choices, and **Reset everything** clears all saved settings on that device (API key included) and starts over like a new visitor. Reset needs a second tap to confirm.
 
 You can also tap any station on the map to see its departures.
+
+## Privacy
+
+There's no account, no tracking, and no server of my own behind this. It's a single web page, and everything you set (stations, travel times, API key, all of it) is saved in your browser's local storage on your device.
+
+### Location (optional)
+
+"Pick Home or Work by my location" is off unless you turn it on, and your browser only asks for location permission once you do. Here's all it does with it:
+
+1. Asks your browser for a rough location (not precise GPS) when you open the board, when you come back to it, and every few minutes while it's open.
+2. Measures the distance from you to your home station and to your work station, using the station coordinates already built into the page.
+3. Shows whichever one is closer.
+
+That's it. Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking.
+
+### What the page connects to
+
+- **OneBusAway** (`api.pugetsound.onebusaway.org`) for arrivals and train positions. Requests include the station's stop ID and your API key. No location.
+- **Sound Transit's alerts feed** (`s3.amazonaws.com`) for service alerts. A plain download of the public file.
+- **Adobe Fonts** (`use.typekit.net`) and **Google Fonts** (`fonts.googleapis.com`) to load the fonts.
+- **GitHub Pages** hosts the page itself.
+
+Like any website, those services can see your IP address when your browser connects to them, but none of them get your location or your stations.
 
 ## Editing the map
 
