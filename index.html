@@ -244,7 +244,7 @@ body.mapopen{overflow:hidden}
       </div>
       <div class="btns" style="margin-top:10px"><button id="bSetup" type="button">Run setup again</button><button id="bReset" type="button">Reset everything</button></div>
       <p class="note" id="resetNote" aria-live="polite"></p>
-      <p class="note">Tap any station on the map to see its departures. "TEST" is the public demo key; if it ever gets rate limited, Sound Transit gives out free personal keys.</p>
+      <p class="note">Tap any station on the map to see its departures (in Where to, it becomes your destination). "TEST" is the public demo key; if it ever gets rate limited, Sound Transit gives out free personal keys.</p>
     </div>
     <button type="button" id="settingsClose">Done</button>
   </div>
@@ -468,7 +468,10 @@ function drawMap(){
   s+=`<g id="here"></g><g id="trains" filter="url(#glow)"></g>`;
   const svg=$('map');svg.classList.toggle('roomy',!S.future);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   try{const b=svg.getBBox();if(b.width)svg.setAttribute('viewBox',`${(b.x-8).toFixed(1)} ${(b.y-8).toFixed(1)} ${(b.width+16).toFixed(1)} ${(b.height+16).toFixed(1)}`)}catch(e){}
-  svg.querySelectorAll('.hit').forEach(g=>g.addEventListener('click',()=>{if(WHERE()){fromAuto=false;pick=null}setView(g.dataset.st);if(document.querySelector('.mapwrap.big'))setMapBig(false)}));
+  // Commute: tapping a station shows it. Where to: tapping a station makes it the destination (From stays as is; tap again to clear).
+  svg.querySelectorAll('.hit').forEach(g=>g.addEventListener('click',()=>{const st=g.dataset.st;
+    if(WHERE()){if(st!==S.view){S.wTo=S.wTo===st?'':st;pick=null;save();render()}}else setView(st);
+    if(document.querySelector('.mapwrap.big'))setMapBig(false)}));
 }
 
 /* ---------- live data ---------- */
@@ -710,7 +713,7 @@ function renderWhere(groups,show){
     if(!g.length)return show('NO TRAINS',`No ${line} Line trains toward ${H} coming up`);
     const [n,f]=g;return show(headX(n),`Catch the ${line} Line toward ${H} ${whenX(n)}.`+(f?` The following ${H}-bound train is ${whenX(f)}.`:''));
   }
-  show('WHERE TO?','Choose a station below, or tap a train above.');
+  show('WHERE TO?','Pick a To station or tap one on the map, or tap a train above.');
 }
 $('rows').addEventListener('click',e=>{
   const r=e.target.closest('.row[data-k]');if(!r||!WHERE())return;
@@ -774,6 +777,8 @@ function renderTrains(){
   $('trains').innerHTML=s;
   const r=PLATS[S.view];
   $('here').innerHTML=r?`<rect x="${r[0]-1}" y="${r[1]-1}" width="${r[2]+2}" height="${r[3]+2}" rx="2" fill="#ffb23f" stroke="#7a3d00" stroke-width=".9" filter="url(#glow)"><animate attributeName="opacity" values="1;.55;1" dur="2.4s" repeatCount="indefinite"/></rect>`:'';
+  const d=WHERE()&&S.wTo&&S.wTo!==S.view?PLATS[S.wTo]:null; // Where to destination: a ring around its platform
+  if(d)$('here').innerHTML+=`<rect x="${d[0]-2.6}" y="${d[1]-2.6}" width="${d[2]+5.2}" height="${d[3]+5.2}" rx="3.6" fill="none" stroke="#c2410c" stroke-width="2.3"/>`;
 }
 
 /* ---------- controls ---------- */
