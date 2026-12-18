@@ -2,17 +2,19 @@
 
 # Link Board
 
-A live departure board for Seattle's Link light rail, styled like an LED station sign on a wood map. I originally made it so I could glance at it before heading out to work and know exactly when to leave, but it has since grown to include more QOL features.
+A live departure board for the Sound Transit Link light rail, styled like an LED station sign on a wood map. I originally made it so I could glance at it before heading out to work and know exactly when to leave, but it has since grown to include more QOL features.
 
 **Live:** https://ryandicicco.github.io/link-board/
 
-## What it does
+## Features
 
 - **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted so the soonest train is on top. When the next train is an hour or more away (overnight, before the first train), the board shows its scheduled time instead, like `5:04 AM`, and the leave-by panel says when to leave.
-- **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out (LEAVE IN # MIN) or says GO NOW. It also builds in spare minutes at the station (2 by default, adjustable in Settings), so you're on the platform before the train pulls in.
+- **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out (LEAVE IN # MIN) or says GO NOW. It also builds in spare minutes at the station (2 by default, adjustable in Settings), so you're not sprinting to catch the train only to see it leave as you get there.
 - **Two tabs: Commute and Where to.** The board remembers which one you were on.
-  - **Commute** is the leave-by countdown between your home and work stations. With the location setting on, it opens to whichever of the two is closer, and once you're standing on that platform (a 📍 YOU'RE HERE tag shows up) it switches from LEAVE IN to NEXT TRAIN IN # MIN. If you're standing at some other station, Commute shows that one instead, and Home and Work mean "get me there from here": tap one for the next train (and any transfer) to that station. Tap it again to clear.
-  - **Where to** is for any other trip. Pick a **From** and **To** station and the board works out the route: which line and direction, the soonest train if both lines go there, or where to transfer. It shows the next trains rather than a leave-by time. With location on, From starts at the station nearest you (📍), and you can change it any time. You can also tap a departure row to just follow that train, or tap a station on the map to make it your destination (it gets an orange ring; tap it again to clear).
+  - **Commute**
+     -  The leave-by countdown between your home and work stations. With the location setting on, it opens to whichever of the two is closer, and once you're standing on that platform (a 📍 YOU'RE HERE tag shows up) it switches from LEAVE IN to NEXT TRAIN IN # MIN. If you're standing at some other station, Commute shows that one instead, and Home and Work mean "get me there from here": tap one for the next train (and any transfer) to that station. Tap it again to clear.
+  - **Where to**
+     - This mode is meant for any other trip. Pick a **From** and **To** station and the board works out the route: which line and direction, the soonest train if both lines go there, or where to transfer. It shows the next trains rather than a leave-by time. With location on, From starts at the station nearest you (📍), and you can change it any time. You can also tap a departure row to just follow that train, or tap a station on the map to make it your destination (it gets an orange ring; tap it again to clear).
 - **Station maps.** Tap the station name on the departure board (it has a small map icon) to open that station's interactive layout from GoodMaps, the indoor wayfinding app Sound Transit uses, with floors, entrances, elevators and platforms. There's a **Full screen** button for a bigger view (with **Exit full screen** to get back), and a link to open it in GoodMaps directly.
 - **Live train map** of the 1 and 2 Lines. Each line has two lanes, one per direction, and trains keep right like the real thing. A steady dot means a train is stopped at a station and a blinking dot with an arrow means it's moving.
 - **Service alerts** for the whole 1 and 2 Lines, no matter which station you're looking at. The Alerts button shows an amber count when something affects travel (delays, single tracking, closures). Minor notices like escalator outages are listed separately and don't count toward the badge.
@@ -48,11 +50,11 @@ You can also tap any station on the map to see its departures.
 
 ## Test mode
 
-Tap the clock 5 times in a quick burst (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The 5 taps work from a home-screen web app too, and test mode stays on until you tap the clock 5 times again. Pick any station and the board acts as if you're standing on that platform, so you can try the platform view and the nearest-station start of Where to from anywhere. It doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're pretending, and the pretend station resets when you close the tab or app.
+Tap the clock five times in a quick burst (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The five taps work from a home-screen web app too, and test mode stays on until you tap the clock five times again. Pick any station and the board acts as if you're already there, so you can try the platform view and the nearest-station start of Where to from anywhere. This doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're simulating, and the pretend station resets when you close the tab or app.
 
 ## iPhone app
 
-There's a small iOS app in [`ios/`](ios/) that shows the board full screen, keeps the screen awake properly, and picks up board changes on its own. It installs free from Xcode. See [ios/README.md](ios/README.md).
+There's a small iOS app in [`ios/`](ios/) that shows the board full screen, keeps the screen awake properly, and picks up board changes on its own with a simple pull-to-refresh. It installs free from Xcode. See [ios/README.md](ios/README.md).
 
 ## Privacy
 
@@ -68,24 +70,24 @@ Everything you set is saved only in your browser's local storage on that device:
 - Your OneBusAway API key
 - Which station you last had open
 
-None of it is uploaded, synced, or sent to me or anyone else. That's also why each device (phone, iPad, laptop) keeps its own settings. Your API key is only ever sent to OneBusAway, since that's what it's for. To wipe everything, use **Reset everything** in Settings, or clear the site's data in your browser.
+None of it is uploaded, synced, or sent to me or anyone else. That's also why each device (phone, iPad, laptop, etc.) keeps its own settings and doesn't sync between them. Your API key is only ever sent to OneBusAway, since that's what it's for. To wipe everything, use **Reset everything** in Settings, or clear the site's data in your browser.
 
 ### Location (optional)
 
-"Pick home or work station by my location" is off unless you turn it on, and your browser only asks for location permission once you do. Here's all it does with it:
+"Pick home or work station by my location" is off by default unless you turn it on, and your browser only asks for location permission once you do. Here's all it does with it:
 
-1. Asks your browser for your location when you open the board, when you come back to it, and every few minutes while it's open (every minute while you're at a station). It asks for a precise fix, since it needs to tell whether you're actually standing at a station or just nearby.
+1. Asks your browser for your location when you open the app, when you come back to it, and every few minutes while it's open (every minute while you're at a station). It asks for a precise fix, since it needs to tell whether you're actually standing at a station or just nearby.
 2. Measures the distance from you to the stations, using the station coordinates already built into the page.
-3. In Commute, it shows whichever of your home and work stations is closer, and if you're within about 200 m of it, switches to your next train. In Where to, it uses the nearest station as your starting point.
+3. In Commute mode, it shows whichever of your home and work stations is closer, and if you're within about 200 m of it, switches to your next train. In Where to, it uses the nearest station as your starting point.
 
-That's it. Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking, and the board just won't guess your station for you until you turn it back on. Everything else works the same without it.
+Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking, and the app just won't guess your station for you until you turn it back on. Everything else works the same without it.
 
 ### What the page connects to
 
 - **OneBusAway** (`api.pugetsound.onebusaway.org`) for arrivals and train positions. Requests include the station's stop ID and your API key. No location.
 - **Sound Transit's alerts feed** (`s3.amazonaws.com`) for service alerts. A plain download of the public file.
 - **Adobe Fonts** (`use.typekit.net`) and **Google Fonts** (`fonts.googleapis.com`) to load the fonts.
-- **GoodMaps** (`studio.prod.goodmaps.io`, which uses Google Maps) only when you open a station map. It's loaded inside the board and closed again when you close the map. It's told which station you opened, nothing else, and the board blocks it from asking for your location.
+- **GoodMaps** (`studio.prod.goodmaps.io`, which uses Google Maps) only when you open a station map. It's loaded inside the app and closed again when you close the map. It's told which station you opened, nothing else, and the app blocks it from asking for your location.
 - **GitHub Pages** hosts the page itself.
 
 Like any website, those services can see your IP address when your browser connects to them. OneBusAway also sees which station you're looking up (the same as any transit app), but it isn't told which ones are your home and work, and none of these services get your location.
@@ -100,13 +102,13 @@ Everything is in one file, `index.html`. Near the top of the script there is an 
 - `LINE4` is the 4 Line from South Kirkland to Issaquah.
 - A station written as `{n:'Name', prov:1}` is provisional and shows extra faint.
 
-Plans keep changing with funding, so these are easy to update.
+Plans keep changing with funding constraints, so these are easy to update.
 
 ## How it works
 
 - Data comes from the [OneBusAway Puget Sound API](https://pugetsound.onebusaway.org/), the same feed behind Sound Transit's own real-time arrivals.
-- Departures come from `arrivals-and-departures-for-stop` for both platforms of the selected station. Times shown dim are schedule-only (no live prediction). If a direction has nothing in the next 75 minutes, the board looks up to 10 hours ahead for the first scheduled train (checked every 10 minutes).
-- Alerts come from Sound Transit's own [GTFS-realtime alerts feed](https://s3.amazonaws.com/st-service-alerts-prod/alerts_pb.json), which has every alert systemwide in one file and needs no API key. The board keeps the ones for the 1 and 2 Lines that are active right now, and checks again every 2 minutes. An alert counts as affecting travel if Sound Transit marks it as a delay, detour, reduced or suspended service, or if its text mentions things like delays or single tracking.
+- Departures come from `arrivals-and-departures-for-stop` for both platforms of the selected station. Times shown dim are schedule-only (no live prediction). If a direction has nothing in the next 75 minutes, the app looks up to 10 hours ahead for the first scheduled train (checked every 10 minutes).
+- Alerts come from Sound Transit's own [GTFS-realtime alerts feed](https://s3.amazonaws.com/st-service-alerts-prod/alerts_pb.json), which has every alert systemwide in one file and needs no API key. The app keeps the ones for the 1 and 2 Lines that are active right now, and checks again every 2 minutes. An alert counts as affecting travel if Sound Transit marks it as a delay, detour, reduced or suspended service, or if its text mentions things like delays or single tracking.
 - Train positions come from `trips-for-route` with live GPS. Trips with no vehicle reporting GPS are skipped so the map doesn't show "ghost" trains.
 - A train counts as stopped if its GPS is within about a platform's length of a station. Otherwise it gets placed between stations at its real position.
 - No build, framework, or server required, as it's a single HTML file.
@@ -119,10 +121,13 @@ Plans keep changing with funding, so these are easy to update.
 
 ## Hardware version (someday)
 
-The plan is to turn this into a physical board with an Adafruit Matrix Portal S3, a HUB75 RGB LED panel for the departures and an addressable LED strip for the map. The 5x7 LED font in this page is the same one the panel would use.
+The plan is to turn this into a physical display with an Adafruit Matrix Portal S3 (or similar ESP-32 board), an RGB LED panel for the departures, and an addressable LED strip for the map. The 5x7 LED font in this page is the same one the panel would use.
 
 ## Notes
 
 Not affiliated with or endorsed by Sound Transit. Line names, colors and bullet icons belong to Sound Transit and are used here for a personal, non-commercial project.
 
 Licensed under GPL-3.0. See `LICENSE`.
+
+<img width="2544" height="1188" alt="5538A22D-ADF5-42DA-B3A4-65EE8C42F5A3_1_201_a" src="https://github.com/user-attachments/assets/8ef72199-a25f-4967-98a8-111bf7fc3449" />
+<img width="2542" height="1187" alt="81D8887A-5B21-46C6-B760-91A086968149_1_201_a" src="https://github.com/user-attachments/assets/1f1c1484-ec5c-409e-912d-fa6721276f55" />
