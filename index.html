@@ -41,7 +41,14 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .side{display:flex;flex-direction:column;gap:14px}
 .deps .st.maplink{cursor:pointer}.deps .st.maplink:hover svg:not(.pin):not(.mapico){filter:brightness(1.25)}.deps .st.maplink:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:4px}
 .mapico{width:.62em;height:.62em;margin-left:.35em;vertical-align:.05em;color:#7f93a8}
-.stmapcard{max-width:760px;width:min(760px,94vw)}.stmapcard .note a{color:#7a3d00;font-weight:700}#stmapFrame{width:100%;height:min(62vh,620px);min-height:280px;border:0;border-radius:10px;background:#eee;flex:1 1 auto}
+.alertcard.stmapcard{max-width:760px;width:min(760px,94vw)!important}
+.stmaphead{display:flex;align-items:center;justify-content:space-between;gap:10px}.stmaphead h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stmapFull{display:inline-flex;align-items:center;gap:6px;flex:none;padding:0 12px;min-height:40px}#stmapFull .ico{width:17px;height:17px;margin:0}
+/* full screen: the pop-up covers the whole screen; only the title bar and the map stay */
+#stmap.full{padding:0!important}
+#stmap.full .alertcard.stmapcard{width:100vw!important;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#stmap.full #stmapFrame{height:auto;flex:1 1 0;min-height:0}
+#stmap.full .note,#stmap.full #stmapClose{display:none}.stmapcard .note a{color:#7a3d00;font-weight:700}#stmapFrame{width:100%;height:min(62vh,620px);min-height:280px;border:0;border-radius:10px;background:#eee;flex:1 1 auto}
 .deps .st{color:#e9f3ff;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .here{display:inline-flex;align-items:center;gap:4px;margin-left:.6em;padding:3px 8px;border-radius:999px;background:rgba(255,176,46,.14);color:var(--amber);font:700 12px/1 Overpass,sans-serif;letter-spacing:.06em;vertical-align:middle}.here .pin{width:13px;height:13px}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:clamp(22px,3vw,30px);padding:5px 0;border-top:1px dashed #1a2230}
@@ -220,7 +227,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
 </div>
 <div class="setup" id="stmap" hidden role="dialog" aria-modal="true" aria-labelledby="stmapTitle">
   <div class="card alertcard stmapcard">
-    <h2 id="stmapTitle">Station map</h2>
+    <div class="stmaphead"><h2 id="stmapTitle">Station map</h2><button type="button" id="stmapFull" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span></button></div>
     <iframe id="stmapFrame" title="Station layout map" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
     <p class="note" id="stmapNote">Interactive layout from GoodMaps, the wayfinding app Sound Transit uses. <a id="stmapOpen" href="#" target="_blank" rel="noopener">Open in GoodMaps</a></p>
     <p class="note" id="stmapNone" hidden>This station's layout is in the GoodMaps app, but Sound Transit hasn't published a web link for it yet. Open GoodMaps and pick the station there: <a href="https://apps.apple.com/app/id6444539843" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.goodmapsapp" target="_blank" rel="noopener">Google Play</a></p>
@@ -743,15 +750,18 @@ $('alertList').addEventListener('click',e=>{const b=e.target.closest('.more');if
   lastAlertHtml=''});
 $('alertsClose').onclick=()=>closePop('alerts');
 /* Popups: Alerts and Settings close on Done/Close, a tap outside, or Esc. The first-run setup card does not. */
-const closePop=id=>{if($(id).hidden)return;$(id).hidden=true;if(id==='stmap'){$('stmapFrame').src='about:blank';$('stName').focus();return}$(id==='alerts'?'bAlerts':'bSettings').focus()};
+const closePop=id=>{if($(id).hidden)return;$(id).hidden=true;if(id==='stmap'){setStFull(false);$('stmapFrame').src='about:blank';$('stName').focus();return}$(id==='alerts'?'bAlerts':'bSettings').focus()};
 function openStMap(){const st=S.view,gm=GOODMAPS[st];if(!gm&&!ORDER1.includes(st)&&!ORDER2.includes(st))return;
   $('stmapTitle').textContent=`${SHORT[st]||st} station map`;
-  $('stmapFrame').hidden=$('stmapNote').hidden=!gm;$('stmapNone').hidden=!!gm; // no web link yet: point to the app instead
+  $('stmapFrame').hidden=$('stmapNote').hidden=$('stmapFull').hidden=!gm;$('stmapNone').hidden=!!gm; // no web link yet: point to the app instead
   if(gm){const url=GM_HOST+gm+(gm.includes('?')?'&theme=light':'');$('stmapFrame').title=`${SHORT[st]||st} station layout map`;$('stmapFrame').src=url;$('stmapOpen').href=url}
   $('stmap').hidden=false;$('stmapClose').focus()}
 $('stName').addEventListener('click',openStMap);
 $('stName').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('stName').classList.contains('maplink')){e.preventDefault();openStMap()}});
 $('stmapClose').onclick=()=>closePop('stmap');
+function setStFull(on){$('stmap').classList.toggle('full',on);const b=$('stmapFull');b.setAttribute('aria-pressed',on);
+  b.innerHTML=on?'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg><span>Exit full screen</span>':'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span>'}
+$('stmapFull').onclick=()=>setStFull(!$('stmap').classList.contains('full'));
 for(const id of ['alerts','settings','stmap'])$(id).addEventListener('click',e=>{if(e.target.id===id)closePop(id)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closePop('alerts');closePop('settings');closePop('stmap')}});
 $('bSettings').onclick=()=>{$('settings').hidden=false;$('settingsClose').focus()};
