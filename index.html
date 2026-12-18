@@ -70,6 +70,8 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .setup p{grid-column:1/-1;margin:0;font-size:14px}
 .setup label{display:grid;gap:4px;font-weight:700;font-size:13px}
 .setup .wide,.setup button{grid-column:1/-1}
+.setup .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.setup .unote{margin:-6px 0 0;font-size:12.5px;opacity:.75}
 .setup button{background:#3b2413;color:#f6e6cc}
 .setup .err{color:#8b1a1a;font-weight:700;min-height:1em}
 .repo{position:fixed;right:12px;bottom:8px;display:flex;align-items:center;gap:5px;font:600 12px Overpass,sans-serif;color:#d9b98f;opacity:.55;text-decoration:none;padding:6px 8px;border-radius:6px;z-index:5}
@@ -199,6 +201,8 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     <label>Work station<select id="uWork" required></select></label>
     <label>Getting to your home station<select id="uMode"><option value="walk">Walking</option><option value="scooter">Scooter</option></select></label>
     <label>Minutes to get there<input id="uMin" type="number" min="0" max="60" value="8" inputmode="numeric"></label>
+    <label class="chk wide"><input id="uLoc" type="checkbox"> Pick Home or Work by my location (optional)</label>
+    <p class="wide unote">Shows whichever station you're closer to. Your location stays on this device and is never sent anywhere.</p>
     <label class="wide">OneBusAway API key (optional)<input id="uKey" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to use the shared TEST key"></label>
     <p class="err" id="uErr"></p>
     <button type="submit">Start</button>
@@ -669,7 +673,7 @@ $('bHome').onclick=()=>{manualAt=Date.now();S.home?setView(S.home):openSetup()};
 /* First-run setup: no stations are preset, so nobody's commute is baked into the page */
 function openSetup(){
   $('uHome').value=S.home||'';$('uWork').value=S.work||'';$('uMode').value=S.mode;
-  $('uMin').value=S.mode==='scooter'?S.sHome:S.wHome;$('uKey').value=S.key==='TEST'?'':S.key;$('uErr').textContent='';
+  $('uMin').value=S.mode==='scooter'?S.sHome:S.wHome;$('uKey').value=S.key==='TEST'?'':S.key;$('uErr').textContent='';$('uLoc').checked=!!S.autoLoc;
   $('setup').hidden=false;$('uHome').focus();
 }
 $('setupForm').onsubmit=e=>{
@@ -680,9 +684,11 @@ $('setupForm').onsubmit=e=>{
   const m=Math.max(0,+$('uMin').value||0);
   S.home=h;S.work=w;S.mode=$('uMode').value;if(S.mode==='scooter')S.sHome=m;else S.wHome=m;
   const k=$('uKey').value.trim();if(k)S.key=k;
+  S.autoLoc=$('uLoc').checked;$('autoLoc').checked=S.autoLoc;manualAt=0;
   save();
   $('sHome').value=h;$('sWork').value=w;$('wHome').value=S.wHome;$('scHome').value=S.sHome;$('key').value=S.key;
   $('setup').hidden=true;setView(h);
+  locPick(); // asks for permission now (this tap counts as the user's go-ahead) if the box was checked
 };
 if(!S.home||!S.work)openSetup();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshSoon()});
