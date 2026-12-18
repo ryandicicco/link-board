@@ -593,7 +593,8 @@ function render(){
   $('status').innerHTML=esc(err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…')+(S.autoLoc&&locBad&&!fakeAt?` · <span class="locwarn">${WARN}Location unknown</span>`:'')+(fakeAt?` · <span class="locwarn">TEST: at ${esc(SHORT[fakeAt]||fakeAt)}</span>`:'');
   {const w=WHERE();$('tCommute').setAttribute('aria-selected',!w);$('tWhere').setAttribute('aria-selected',w);
    $('tCommute').tabIndex=w?-1:0;$('tWhere').tabIndex=w?0:-1;
-   $('fromTo').hidden=!w;for(const id of ['bHome','bWork','bMode'])$(id).hidden=w;document.querySelector('.btns').classList.toggle('wide',w);$('bLabels').hidden=w;$('bSettings').setAttribute('aria-label','Settings');
+   $('fromTo').hidden=!w;for(const id of ['bHome','bWork','bMode'])$(id).hidden=w;document.querySelector('.btns').classList.toggle('wide',w);$('bLabels').hidden=w;
+   if(!w){const lf=document.querySelector('.bl-from'),nm=st===S.home?'Home':st===S.work?'Work':(SHORT[st]||st);lf.textContent='Leaving from: '+nm;if(lf.scrollWidth>lf.clientWidth)lf.textContent='From: '+nm} // shorter wording if it won't fit$('bSettings').setAttribute('aria-label','Settings');
    if(w){const f=$('wFrom'),t=$('wTo'),key=st+'|'+(nearSt||'')+'|'+S.wTo;
      if(f.dataset.key!==key){f.dataset.key=key;
        const shortOpts=o=>o.replace(/<option>([^<]+)<\/option>/g,(m,n)=>{const full=n.replace(/&#39;/g,"'").replace(/&amp;/g,'&');return `<option value="${n}">${esc(SHORT[full]||full)}</option>`});
