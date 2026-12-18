@@ -40,6 +40,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .lw .off{opacity:0}
 .side{display:flex;flex-direction:column;gap:14px}
 .deps .st{color:#e9f3ff;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.here{display:inline-flex;align-items:center;gap:4px;margin-left:.6em;padding:3px 8px;border-radius:999px;background:rgba(255,176,46,.14);color:var(--amber);font:700 12px/1 Overpass,sans-serif;letter-spacing:.06em;vertical-align:middle}.here .pin{width:13px;height:13px}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:clamp(22px,3vw,30px);padding:5px 0;border-top:1px dashed #1a2230}
 .row .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .m{text-align:right;white-space:nowrap}
@@ -49,10 +50,12 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .row .sched{opacity:.55}
 .leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
 .leave b{font-size:1.5em;display:block;color:#ffd38a;margin-bottom:.25em}
+@media(max-width:600px){.leave{font-size:16px}.leave b{font-size:1.4em}}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
 .locwarn{color:var(--amber);white-space:nowrap}.warn{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
-.destbar{display:flex;align-items:center;gap:10px;font-weight:700;color:#3b2413}.destbar[hidden]{display:none}.destbar select{flex:1;min-width:0}
+.destbar{display:flex;align-items:center;gap:10px;font-weight:700;color:#3b2413}.destbar label{white-space:nowrap}
+.clearbtn{display:inline-flex;align-items:center;gap:5px;flex:none}.clearbtn[hidden]{display:none}.clearbtn .ico{width:15px;height:15px;margin:0}.destbar[hidden]{display:none}.destbar select{flex:1;min-width:0}
 .btns>button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
 .btns>.iconbtn{flex:0 0 44px;min-width:44px}
 .btns>button:not(.iconbtn){display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:16px;padding-top:2px}
@@ -149,7 +152,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     </div>
 
     <div class="led leave" id="leave"></div>
-    <label class="destbar" id="destBar" hidden>Where to?<select id="dest"></select></label>
+    <div class="destbar" id="destBar" hidden><label for="dest">Where to?</label><select id="dest"></select><button id="destClear" class="clearbtn" type="button" hidden aria-label="Clear your train or destination"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>
 
     <div class="btns">
       <button id="bHome" type="button" aria-label="Home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span class="lbl2">Home</span></button>
@@ -179,6 +182,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
         <label class="chk"><input id="fut" type="checkbox"> Show future lines and stations</label>
         <label class="chk"><input id="awake" type="checkbox"> Keep screen awake <span id="awakeNote" class="anote"></span></label>
         <label class="chk"><input id="autoLoc" type="checkbox"> Pick home or work station by my location (optional) <span id="locNote" class="anote"></span></label>
+        <p class="unote">Opens to whichever of home or work is closer. At any station it shows your next train, and you can tap a train or pick <b>Where to?</b> for directions. Your location never leaves this device.</p>
         <label id="testRow" hidden>Test: pretend I'm at<select id="fakeAt"></select></label>
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
         <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
@@ -207,7 +211,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     <label>Getting to your home station<select id="uMode"><option value="walk">Walking</option><option value="scooter">Scooter</option></select></label>
     <label>Minutes to get there<input id="uMin" type="number" min="0" max="60" value="8" inputmode="numeric"></label>
     <label class="chk wide"><input id="uLoc" type="checkbox"> Pick home or work station by my location (optional)</label>
-    <p class="wide unote">Shows the station you're at, or whichever of home and work is closer. Your location stays on this device and is never sent anywhere.</p>
+    <p class="wide unote">Opens to whichever of your home or work stations is closer. When you're standing at any station, it shows your next train instead, and you can tap a train or pick <b>Where to?</b> for directions. Your location stays on this device and is never sent anywhere.</p>
     <label class="wide">OneBusAway API key (optional)<input id="uKey" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to use the shared TEST key"></label>
     <p class="err" id="uErr"></p>
     <button type="submit">Start</button>
@@ -517,7 +521,7 @@ function render(){
    const hh=S.h12?String(h%12||12):String(h).padStart(2,'0'),ap=S.h12?(h<12?' AM':' PM'):'';
    $('clock').innerHTML=ledText(hh+':'+m+ap,now.getSeconds()%2===1);
    $('clock').setAttribute('aria-label',`${hh}:${m}${ap}`);}
-  const st=S.view;$('stName').innerHTML=ledText((SHORT[st]||st).toUpperCase());$('stName').setAttribute('aria-label',SHORT[st]||st);
+  const st=S.view;$('stName').innerHTML=ledText((SHORT[st]||st).toUpperCase())+(atHere()?`<span class="here"><svg class=\"pin\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/></svg>YOU'RE HERE</span>`:'');$('stName').setAttribute('aria-label',(SHORT[st]||st)+(atHere()?", you're here":''));
   const mine=tripFor(st);
   const groups={};
   for(const d of deps){const m=mins(d.t);if(m<0)continue;(groups[d.line+'|'+d.head]??=[]).push({...d,m})}
@@ -534,8 +538,9 @@ function render(){
     }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
   $('status').innerHTML=esc(err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…')+(S.autoLoc&&locBad&&!fakeAt?` · <span class="locwarn">${WARN}Location unknown</span>`:'')+(fakeAt?` · <span class="locwarn">TEST: at ${esc(SHORT[fakeAt]||fakeAt)}</span>`:'');
   {const bar=$('destBar'),sel=$('dest');bar.hidden=!atHere();
-   if(atHere()&&bar.dataset.st!==st){bar.dataset.st=st;sel.innerHTML=stationOpts.replace('<option value="" disabled>Choose a station</option>','<option value="">Pick a train above, or choose a station</option>').replace(`<option>${esc(st)}</option>`,`<option disabled>${esc(st)} (you're here)</option>`)}
-   if(document.activeElement!==sel)sel.value=dest&&dest.st===st?dest.to:''}
+   if(atHere()&&bar.dataset.st!==st){bar.dataset.st=st;sel.innerHTML=stationOpts.replace('<option value="" disabled>Choose a station</option>','<option value="">Choose a station</option>').replace(`<option>${esc(st)}</option>`,`<option disabled>${esc(st)} (you're here)</option>`)}
+   if(document.activeElement!==sel)sel.value=dest&&dest.st===st?dest.to:'';
+   $('destClear').hidden=!(atHere()&&((dest&&dest.st===st)||(pick&&pick.st===st)))}
   renderLeave(mine,groups);renderTrains();renderAlerts();
   $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter':'Walking');{const rb=atHere()&&S.view!==S.home&&S.view!==S.work,dt=dest&&dest.st===S.view?dest.to:null;
    $('bHome').setAttribute('aria-pressed',rb?dt===S.home:S.view===S.home);$('bWork').setAttribute('aria-pressed',rb?dt===S.work:S.view===S.work);
@@ -585,7 +590,7 @@ function renderPlatform(mine,groups,show){
     return show(n.m<=0?'TRAIN ARRIVING NOW':`NEXT TRAIN IN ${n.m} MIN`,sub);
   }
   const mineK=mine?mine.line+'|'+mine.head:null,k=pick&&pick.st===S.view?pick.k:mineK;
-  if(!k)return show('WHICH TRAIN?',S.home&&S.work?'Tap your train above, or tap Home or Work to get routed there.':'Tap your line and direction above to see when your next train leaves.');
+  if(!k)return show('WHICH TRAIN?',S.home&&S.work?'Tap a train above, choose Where to? below, or tap Home or Work to get routed there.':'Tap a train above or choose Where to? below.');
   const [line,head]=k.split('|'),H=SHORT[head]||head,g=(groups[k]||[]).slice().sort((a,b)=>a.t-b.t);
   const where=k===mineK?`toward ${H} to ${SHORT[mine.dest]||mine.dest}`:`toward ${H}`;
   if(!g.length)return show('NO TRAINS',`No ${line} Line trains ${where} in the next hour`);
@@ -663,6 +668,7 @@ const grp=(label,list)=>`<optgroup label="${esc(label)}">${list.map(n=>`<option>
 const stationOpts='<option value="" disabled>Choose a station</option>'+grp('1/2 Lines',shared)+grp('1 Line',only1)+grp('2 Line',only2);
 for(const id of ['sHome','sWork','uHome','uWork'])$(id).innerHTML=stationOpts;
 $('dest').onchange=e=>{const v=e.target.value;dest=v?{st:S.view,to:v}:null;pick=null;render()};
+$('destClear').onclick=()=>{dest=null;pick=null;render()};
 $('sHome').value=S.home||'';$('sWork').value=S.work||'';$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('scHome').value=S.sHome;$('scWork').value=S.sWork;$('buf').value=S.buffer;
 $('sHome').onchange=e=>{S.home=e.target.value;save();setView(S.home)};
 $('sWork').onchange=e=>{S.work=e.target.value;save();setView(S.work)};
@@ -787,7 +793,7 @@ function fit(){
     svg.style.maxHeight='';
     const rest=BOARD.offsetHeight-svg.getBoundingClientRect().height;
     const link=document.querySelector('.repo'),lh=link?link.offsetHeight+8:0; // leave room for the GitHub link under the board
-    svg.style.maxHeight=Math.max(240,vh-24-rest-lh)+'px';
+    svg.style.maxHeight=Math.max(200,vh-24-rest-lh)+'px';
     return}
   {const svg=document.querySelector('.mapwrap svg');if(svg)svg.style.maxHeight=''}
   BOARD.style.width=DESIGN_W+'px';
