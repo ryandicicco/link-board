@@ -51,7 +51,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 #stmap.full #stmapFrame{height:auto;flex:1 1 0;min-height:0}
 #stmap.full .note,#stmap.full #stmapClose{display:none}.stmapcard .note a{color:#7a3d00;font-weight:700}#stmapFrame{width:100%;height:min(62vh,620px);min-height:280px;border:0;border-radius:10px;background:#eee;flex:1 1 auto}
 .deps .st{color:#e9f3ff;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
-.st .stn{min-width:0;overflow:hidden;white-space:nowrap}.st .stlines{margin-left:auto;padding-left:10px;display:flex;gap:4px;flex:none}.st .stlines .bul{font-size:clamp(22px,2.6vw,28px);margin:0} /* lines that stop here */
+.st .stn{min-width:0;overflow:hidden;white-space:nowrap}
 .here{display:inline-flex;align-items:center;gap:3px;margin-left:.5em;padding:3px 7px 2px 5px;border-radius:999px;background:rgba(255,176,46,.14);color:var(--amber);font:700 11px/1 Overpass,sans-serif;letter-spacing:.05em;vertical-align:middle;flex:none}.here .pin{width:12px;height:12px}
 @media(max-width:600px){.here .long{display:none}} /* phones: just "HERE" */
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:clamp(22px,3vw,30px);padding:5px 0;border-top:1px dashed #1a2230}
@@ -66,6 +66,12 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .leave.long{font-size:clamp(16px,2.1vw,21px)}.leave.long b{font-size:1.86em} /* long directions: smaller body text, same-size heading */
 @media(max-width:600px){.leave{font-size:16px}.leave b{font-size:1.4em}.leave.long{font-size:14.5px}.leave.long b{font-size:1.545em}}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
+/* Connections at this station, like the displays on board: Link lines, then other services */
+.xfer{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:8px 0 2px;border-top:1px dashed #1a2230;text-shadow:none}
+.xfer .bul{font-size:24px;margin:0}.xfer .buls{display:flex;gap:4px}
+.bN,.bS{background:#9AB6D3;box-shadow:0 0 8px rgba(154,182,211,.6)}.bN text,.bS text{fill:#1d2a3a}
+.xi{display:inline-flex;align-items:center;gap:5px;color:#d7e4f3;font:700 13px/1 Overpass,sans-serif;letter-spacing:.02em}
+.xi svg{width:21px;height:21px;flex:none}
 #clock{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#f1dcbd;color:#2a1a0e;border:2px solid #6b4423;font:700 14px Overpass,sans-serif;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -205,6 +211,7 @@ body.mapopen{overflow:hidden}
     <div class="led deps" aria-live="polite">
       <div class="st" id="stName">LOADING</div>
       <div id="rows"></div>
+      <div class="xfer" id="xfer" aria-label="Connections"></div>
       <div class="status" id="status">Connecting to Sound Transit…</div>
     </div>
 
@@ -631,7 +638,7 @@ function render(){
    $('clock').innerHTML=ledText(hh+':'+m+ap,now.getSeconds()%2===1);
    $('clock').setAttribute('aria-label',`${hh}:${m}${ap}`);}
   const st=S.view;{const n=$('stName'),gm=GOODMAPS[st]||(ORDER1.includes(st)||ORDER2.includes(st));n.innerHTML='<span class="stn">'+ledText((SHORT[st]||st).toUpperCase())+'</span>'+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="long">YOU'RE </span>HERE</span>`:'')
-    +`<span class="stlines">${['1','2'].filter(l=>(l==='1'?ORDER1:ORDER2).includes(st)).map(l=>`<span class="bul b${l}" role="img" aria-label="${l} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${l}</text></svg></span>`).join('')}</span>`;
+;
     {n.style.fontSize='';const t=n.querySelector('.stn');let f=parseFloat(getComputedStyle(n).fontSize);while(t.scrollWidth>t.clientWidth+1&&f>15){f-=1;n.style.fontSize=f+'px'}} // long names shrink to fit beside the line bullets
    n.setAttribute('aria-label',(SHORT[st]||st)+(atHere()?", you're here":'')+(gm?'. Open station map':''));n.classList.toggle('maplink',!!gm);gm?(n.setAttribute('role','button'),n.tabIndex=0,n.title='Station map'):(n.removeAttribute('role'),n.removeAttribute('tabindex'),n.title='')}
   const mine=tripFor(st);
@@ -665,7 +672,7 @@ function render(){
      if(fNew||document.activeElement!==f)f.value=fromAuto&&nearSt&&nearSt===st?'@near':st;
      if(tNew||document.activeElement!==t)t.value=S.wTo&&S.wTo!==st?S.wTo:'';
      $('destClear').hidden=!(S.wTo||(pick&&pick.st===st))}}
-  renderLeave(mine,groups);renderTrains();renderAlerts();
+  renderLeave(mine,groups);renderXfer(st);renderTrains();renderAlerts();
   $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter':'Walking');$('bHome').setAttribute('aria-pressed',awayHere()?goTo==='home':S.view===S.home);$('bWork').setAttribute('aria-pressed',awayHere()?goTo==='work':S.view===S.work);
 }
 function tripFor(st){
@@ -781,6 +788,23 @@ function locate(t){
   const u=Math.max(.2,Math.min(.8,best.u)); // keep en-route trains visibly off the station dots
   const fwd=dir===1,dx=(p1[0]-p0[0])*(fwd?1:-1),dy=(p1[1]-p0[1])*(fwd?1:-1);
   return{x:p0[0]+(p1[0]-p0[0])*u+ox,y:p0[1]+(p1[1]-p0[1])*u+oy,at:false,ang:Math.atan2(dy,dx)*180/Math.PI};
+}
+/* Connections shown under the train list. Icons are simple drawings (not company logos); the names are in the labels. */
+const XI={
+  ferry:['Ferry','<path d="M3 15h18l-2.5 4.5h-13z"/><path d="M6 15v-3.5h12V15M9.5 11.5V8.5h5v3"/><path d="M3 21.5c1.5 0 1.5-.8 3-.8s1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8 1.5-.8 3-.8 1.5.8 3 .8"/>'],
+  streetcar:['Streetcar','<rect x="5" y="6.5" width="14" height="11.5" rx="3"/><path d="M5 12h14M9 3.5h6M12 3.5v3M8 21l1.5-3M16 21l-1.5-3"/><circle cx="8.5" cy="15" r=".6" fill="currentColor"/><circle cx="15.5" cy="15" r=".6" fill="currentColor"/>'],
+  monorail:['Monorail','<path d="M4 15.5V10a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v5.5z"/><path d="M4 11.5h16M2 18.5h20M12 18.5V22"/>'],
+  bus:['Greyhound','<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M3 11h18M10 5v6"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/>'],
+  amtrak:['Amtrak','<path d="M2 7.5h13.5c1.5 0 2.6.6 3.5 1.6l2.6 3.2c.6.8.2 2.2-1 2.2H2z"/><path d="M2 11.5h18.5M5.5 7.5v4M9.5 7.5v4M13.5 7.5v4M1.5 19h21"/><circle cx="6" cy="17" r="1.2"/><circle cx="16" cy="17" r="1.2"/>'],
+  plane:['Airport','<path fill="currentColor" stroke="none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>']};
+const XFER={"Pioneer Square":['ferry'],"Int'l Dist/Chinatown":['N','S','streetcar','amtrak'],"Stadium":['bus'],"Capitol Hill":['streetcar'],
+  "Westlake":['streetcar','monorail'],"SeaTac/Airport":['plane']};
+function renderXfer(st){
+  const bul=(l,name)=>`<span class="bul b${l}" role="img" aria-label="${name}"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${l}</text></svg></span>`;
+  const links=['1','2'].filter(l=>(l==='1'?ORDER1:ORDER2).includes(st)).map(l=>bul(l,l+' Line'));
+  const extra=XFER[st]||[],sounder=extra.filter(x=>x==='N'||x==='S').map(l=>bul(l,l+' Line (Sounder)'));
+  const icons=extra.filter(x=>XI[x]).map(x=>`<span class="xi"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${XI[x][1]}</svg>${XI[x][0]}</span>`);
+  $('xfer').innerHTML=`<span class="buls">${links.concat(sounder).join('')}</span>`+icons.join('');
 }
 function renderTrains(){
   let s='';
