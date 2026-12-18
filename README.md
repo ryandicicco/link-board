@@ -46,7 +46,7 @@ You can also tap any station on the map to see its departures.
 
 ## Test mode
 
-Tap the clock 5 times quickly (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The 5 taps work from a home-screen web app too, and test mode stays on until you tap the clock 5 times again. Pick any station and the board acts as if you're standing on that platform, so you can try the at-the-station panel and Where to? from anywhere. It doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're pretending, and the pretend station resets when you close the tab or app.
+Tap the clock 5 times in a quick burst (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The 5 taps work from a home-screen web app too, and test mode stays on until you tap the clock 5 times again. Pick any station and the board acts as if you're standing on that platform, so you can try the at-the-station panel and Where to? from anywhere. It doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're pretending, and the pretend station resets when you close the tab or app.
 
 ## Privacy
 

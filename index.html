@@ -752,8 +752,8 @@ function setTest(on){
   else if(fakeAt){fakeAt='';sessionStorage.removeItem('lbFakeAt');atSt=null;pick=null;dest=null;locNote('');locPick();render()}
 }
 setTest(TEST);
-// Hidden switch: tap the clock 5 times within 3 seconds to turn test mode on or off (sticks until you do it again).
-{let taps=[];$('clock').addEventListener('click',()=>{const t=Date.now();taps=[...taps.filter(x=>t-x<3000),t];
+// Hidden switch: tap the clock 5 times in a quick burst (each tap within TAP_GAP ms of the last) to turn test mode on or off.
+{const TAP_GAP=400;let taps=[];$('clock').addEventListener('click',()=>{const t=Date.now();taps=taps.length&&t-taps[taps.length-1]<=TAP_GAP?[...taps,t]:[t];
   if(taps.length>=5){taps=[];const on=!TEST;try{on?localStorage.setItem('lbTest','1'):localStorage.removeItem('lbTest')}catch(e){}setTest(on);toast(on?'Test mode on. Pick a station in Settings.':'Test mode off')}})}
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
   t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
