@@ -13,6 +13,7 @@ A live departure board for Seattle's Link light rail, styled like an LED station
 - **Two tabs: Commute and Where to.** The board remembers which one you were on.
   - **Commute** is the leave-by countdown between your home and work stations. With the location setting on, it opens to whichever of the two is closer, and once you're standing on that platform (a 📍 YOU'RE HERE tag shows up) it switches from LEAVE IN to NEXT TRAIN IN # MIN.
   - **Where to** is for any other trip. Pick a **From** and **To** station and the board works out the route: which line and direction, the soonest train if both lines go there, or where to transfer. It shows the next trains rather than a leave-by time. With location on, From starts at the station nearest you (📍), and you can change it any time. You can also tap a departure row to just follow that train, or tap a station on the map to start from there.
+- **Station maps.** Tap the station name on the departure board (it has a small map icon) to open that station's interactive layout from GoodMaps, the indoor wayfinding app Sound Transit uses, with floors, entrances, elevators and platforms. There's also a link to open it in GoodMaps directly.
 - **Live train map** of the 1 and 2 Lines. Each line has two lanes, one per direction, and trains keep right like the real thing. A steady dot means a train is stopped at a station and a blinking dot with an arrow means it's moving.
 - **Service alerts** for the whole 1 and 2 Lines, no matter which station you're looking at. The Alerts button shows an amber count when something affects travel (delays, single tracking, closures). Minor notices like escalator outages are listed separately and don't count toward the badge.
 - **Future lines** (3 Line, 4 Line, Everett, Tacoma Dome, Ballard, West Seattle, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
@@ -80,6 +81,7 @@ That's it. Your location is never sent anywhere, never saved, and never put in a
 - **OneBusAway** (`api.pugetsound.onebusaway.org`) for arrivals and train positions. Requests include the station's stop ID and your API key. No location.
 - **Sound Transit's alerts feed** (`s3.amazonaws.com`) for service alerts. A plain download of the public file.
 - **Adobe Fonts** (`use.typekit.net`) and **Google Fonts** (`fonts.googleapis.com`) to load the fonts.
+- **GoodMaps** (`studio.prod.goodmaps.io`, which uses Google Maps) only when you open a station map. It's loaded inside the board and closed again when you close the map. It's told which station you opened, nothing else, and the board blocks it from asking for your location.
 - **GitHub Pages** hosts the page itself.
 
 Like any website, those services can see your IP address when your browser connects to them. OneBusAway also sees which station you're looking up (the same as any transit app), but it isn't told which ones are your home and work, and none of these services get your location.

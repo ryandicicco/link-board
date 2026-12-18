@@ -39,6 +39,9 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .lw{display:inline-block;height:calc(var(--u)*8);width:auto;vertical-align:calc(var(--u)*-1);fill:currentColor;filter:drop-shadow(0 0 3px currentColor);overflow:visible}
 .lw .off{opacity:0}
 .side{display:flex;flex-direction:column;gap:14px}
+.deps .st.maplink{cursor:pointer}.deps .st.maplink:hover svg:not(.pin):not(.mapico){filter:brightness(1.25)}.deps .st.maplink:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:4px}
+.mapico{width:.62em;height:.62em;margin-left:.35em;vertical-align:.05em;color:#7f93a8}
+.stmapcard{max-width:760px;width:min(760px,94vw)}.stmapcard .note a{color:#7a3d00;font-weight:700}#stmapFrame{width:100%;height:min(62vh,620px);min-height:280px;border:0;border-radius:10px;background:#eee;flex:1 1 auto}
 .deps .st{color:#e9f3ff;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .here{display:inline-flex;align-items:center;gap:4px;margin-left:.6em;padding:3px 8px;border-radius:999px;background:rgba(255,176,46,.14);color:var(--amber);font:700 12px/1 Overpass,sans-serif;letter-spacing:.06em;vertical-align:middle}.here .pin{width:13px;height:13px}
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:clamp(22px,3vw,30px);padding:5px 0;border-top:1px dashed #1a2230}
@@ -215,6 +218,14 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     <button type="button" id="settingsClose">Done</button>
   </div>
 </div>
+<div class="setup" id="stmap" hidden role="dialog" aria-modal="true" aria-labelledby="stmapTitle">
+  <div class="card alertcard stmapcard">
+    <h2 id="stmapTitle">Station map</h2>
+    <iframe id="stmapFrame" title="Station layout map" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
+    <p class="note">Interactive layout from GoodMaps, the wayfinding app Sound Transit uses. <a id="stmapOpen" href="#" target="_blank" rel="noopener">Open in GoodMaps</a></p>
+    <button type="button" id="stmapClose">Close</button>
+  </div>
+</div>
 <div class="setup" id="alerts" hidden role="dialog" aria-modal="true" aria-labelledby="alertsTitle">
   <div class="card alertcard">
     <h2 id="alertsTitle">Service alerts</h2>
@@ -290,7 +301,10 @@ let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{
 let TEST=new URLSearchParams(location.search).has('test');try{if(localStorage.getItem('lbTest')==='1')TEST=true}catch(e){} // also turned on by tapping the clock 5 times
 let fakeAt=TEST?sessionStorage.getItem('lbFakeAt')||'':'';
 let atSt=null,pick=null,nearSt=null,fromAuto=true,locBad=false; // nearSt: closest station to you (any distance); fromAuto: Where to's From follows your location
-const WHERE=()=>S.app==='where'; // locBad: the last location check failed
+const WHERE=()=>S.app==='where';
+/* Station layout maps: Sound Transit's GoodMaps viewers (links from soundtransit.org/goodmaps). Only loaded when you open one. */
+const GM_HOST='https://studio.prod.goodmaps.io',GOODMAPS={"Angle Lake":"/web/20a5e9fe-bb2e-40b7-86f8-73902fa058d3","Beacon Hill":"/web/047800a9-211c-4f34-aeba-43a2d9b602e0","BelRed":"/web/6242e370-f11d-4791-b92a-f573a3e888b9","Bellevue Downtown":"/web/1745bc73-ed8a-43e3-8478-05ecb4d2595c","Capitol Hill":"/public-viewer?building=a0902009-03e7-4239-aa56-7c96393b72fc","Columbia City":"/public-viewer?building=9c34c5b1-9881-4ce5-a95d-a54e304acf41","Downtown Redmond":"/web/466ec451-fd1f-4fdf-8222-d1e98ca54d50","East Main":"/web/55d41f48-54ee-40f1-a9b4-ab0df9c8157b","Everett Station":"/web/6fb52af8-3721-4c87-944b-bd5927c8d63b","Federal Way Downtown":"/web/2330a82e-0d2e-4461-87c1-a714dc1e45e5","Int'l Dist/Chinatown":"/public-viewer?building=af96d9ec-3991-430f-bd70-b33fc3df5681","Judkins Park":"/web/99ac38eb-c010-4f66-9d29-6b93110cccc4","Kent Des Moines":"/web/d88e4bd6-f51c-4113-8228-d0626a0aee97","Lynnwood City Center":"/web/e4c43737-6a8e-4c11-ab18-65c490a22007","Marymoor Village":"/web/e8c2b74e-2532-4afb-aeeb-45333b840c1c","Mercer Island":"/web/59c9cee9-dfda-4e04-baad-b2b8a2bc24c8","Mount Baker":"/web/acf1935e-eb8a-4447-8a95-5aef6ae77e40","Mountlake Terrace":"/web/8856ed47-1ea8-41ef-b9b1-fb82fb6ee002","Northgate":"/public-viewer?building=1d01afa9-8937-4777-bb18-7445da7c64c1","Othello":"/web/022c81e7-fffd-4e37-b507-a52b47a57e1f","Overlake Village":"/web/df80c068-3da5-460b-a5a9-84854cae3a1a","Pioneer Square":"/web/e2018c9b-dbdc-42ec-8b4e-7420b2066ba1","Rainier Beach":"/web/1df26a70-2002-4bc1-8398-18e0c21a0fa3","Redmond Technology":"/web/6a74c423-8e2f-45a2-a53b-d0c51eda9178","Roosevelt":"/web/e33b8c7f-b4ed-432a-8dba-223e23b054f2","SeaTac/Airport":"/public-viewer?building=c40176af-0167-4362-aa0c-cd23fd01e44b","Shoreline North/185th":"/web/f184d87b-b8b9-4825-9198-fd4ed4e02a0c","Shoreline South/148th":"/web/9ec945a9-da1e-4632-9903-11e23bd08ea2","SODO":"/web/f0f53874-e3ef-4b1c-82a2-261bed6845c5","South Bellevue":"/web/f29cf176-cfb1-43ff-aff1-f57efc6abe5c","Spring District":"/web/15228d0f-6a2f-4e11-8226-97dc375df090","Stadium":"/web/649d5896-1c48-44e6-9b96-0a660fa0b8e6","Star Lake":"/web/de33ab14-8a7b-4e5e-9e4e-40f5c6bb7af8","Symphony":"/web/98b77da4-29cb-457f-93dc-46cbf493e98a","Tacoma Dome":"/web/2bbdbb9f-742b-4bd2-ab8f-1287f33b20b5","Tukwila Int'l Blvd":"/web/2394452a-af13-499d-bdf7-9cb634d68af3","U District":"/web/e0b775d8-b693-4436-be26-7b539abd64c7","Univ of Washington":"/public-viewer?building=57ee7bf8-6099-4797-a6f8-e0336fdbf67e","Westlake":"/public-viewer?building=06b48574-d96e-4b52-8a46-436883b5f16d","Wilburton":"/web/83d209a6-d68a-45ae-97d4-0456d58f86b3"};
+ // locBad: the last location check failed
 const WARN='<svg class="warn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.5h.01"/></svg>'; // dest: where you said you're going from here, as {st,to}
  // atSt: station you're physically at (location setting); pick: the row you tapped there, as 'line|head'
 const atHere=()=>!!atSt&&atSt===S.view;
@@ -545,7 +559,8 @@ function render(){
    const hh=S.h12?String(h%12||12):String(h).padStart(2,'0'),ap=S.h12?(h<12?' AM':' PM'):'';
    $('clock').innerHTML=ledText(hh+':'+m+ap,now.getSeconds()%2===1);
    $('clock').setAttribute('aria-label',`${hh}:${m}${ap}`);}
-  const st=S.view;$('stName').innerHTML=ledText((SHORT[st]||st).toUpperCase())+(atHere()?`<span class="here"><svg class=\"pin\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z\"/><circle cx=\"12\" cy=\"9.5\" r=\"2.5\"/></svg>YOU'RE HERE</span>`:'');$('stName').setAttribute('aria-label',(SHORT[st]||st)+(atHere()?", you're here":''));
+  const st=S.view;{const n=$('stName'),gm=GOODMAPS[st];n.innerHTML=ledText((SHORT[st]||st).toUpperCase())+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>YOU'RE HERE</span>`:'');
+   n.setAttribute('aria-label',(SHORT[st]||st)+(atHere()?", you're here":'')+(gm?'. Open station map':''));n.classList.toggle('maplink',!!gm);gm?(n.setAttribute('role','button'),n.tabIndex=0,n.title='Station map'):(n.removeAttribute('role'),n.removeAttribute('tabindex'),n.title='')}
   const mine=tripFor(st);
   const groups={};
   for(const d of deps){const m=mins(d.t);if(m<0)continue;(groups[d.line+'|'+d.head]??=[]).push({...d,m})}
@@ -727,9 +742,16 @@ $('alertList').addEventListener('click',e=>{const b=e.target.closest('.more');if
   lastAlertHtml=''});
 $('alertsClose').onclick=()=>closePop('alerts');
 /* Popups: Alerts and Settings close on Done/Close, a tap outside, or Esc. The first-run setup card does not. */
-const closePop=id=>{if($(id).hidden)return;$(id).hidden=true;$(id==='alerts'?'bAlerts':'bSettings').focus()};
-for(const id of ['alerts','settings'])$(id).addEventListener('click',e=>{if(e.target.id===id)closePop(id)});
-addEventListener('keydown',e=>{if(e.key==='Escape'){closePop('alerts');closePop('settings')}});
+const closePop=id=>{if($(id).hidden)return;$(id).hidden=true;if(id==='stmap'){$('stmapFrame').src='about:blank';$('stName').focus();return}$(id==='alerts'?'bAlerts':'bSettings').focus()};
+function openStMap(){const st=S.view,gm=GOODMAPS[st];if(!gm)return;
+  const url=GM_HOST+gm+(gm.includes('?')?'&theme=light':'');
+  $('stmapTitle').textContent=`${SHORT[st]||st} station map`;$('stmapFrame').title=`${SHORT[st]||st} station layout map`;
+  $('stmapFrame').src=url;$('stmapOpen').href=url;$('stmap').hidden=false;$('stmapClose').focus()}
+$('stName').addEventListener('click',openStMap);
+$('stName').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&GOODMAPS[S.view]){e.preventDefault();openStMap()}});
+$('stmapClose').onclick=()=>closePop('stmap');
+for(const id of ['alerts','settings','stmap'])$(id).addEventListener('click',e=>{if(e.target.id===id)closePop(id)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){closePop('alerts');closePop('settings');closePop('stmap')}});
 $('bSettings').onclick=()=>{$('settings').hidden=false;$('settingsClose').focus()};
 $('settingsClose').onclick=()=>closePop('settings');
 $('bSetup').onclick=()=>{$('settings').hidden=true;openSetup()};
