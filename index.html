@@ -459,13 +459,16 @@ async function loadTrains(){
   const all=[],seenV=new Set();
   for(const r of Object.keys(ROUTES)){
     const d=await get(`trips-for-route/${r}.json`,{includeStatus:true,includeSchedule:false});
-    const heads={};for(const tr of d.references?.trips||[])heads[tr.id]=tr.tripHeadsign;
+    const heads={},route={};for(const tr of d.references?.trips||[]){heads[tr.id]=tr.tripHeadsign;route[tr.id]=tr.routeId}
     for(const t of d.list){const s=t.status;if(!s||!s.closestStop)continue;
       // skip ghosts: schedule-only estimates (no vehicle reporting GPS), a train listed again for its next trip, or the same vehicle twice
       if(!s.predicted||!s.vehicleId)continue;
       if(s.activeTripId&&s.activeTripId!==t.tripId)continue;
       if(seenV.has(s.vehicleId))continue;seenV.add(s.vehicleId);
-      all.push({line:ROUTES[r],head:heads[t.tripId],a:STOPS[s.closestStop],b:STOPS[s.nextStop],pos:s.position,live:s.predicted})}
+      // The feed mixes lines: asking for 1 Line trips also returns 2 Line trips on the shared track (and the reverse),
+      // so label each train by its own trip's route, not by which list it came from.
+      const line=ROUTES[route[t.tripId]];if(!line)continue;
+      all.push({line,head:heads[t.tripId],a:STOPS[s.closestStop],b:STOPS[s.nextStop],pos:s.position,live:s.predicted})}
   }
   trains=all;
 }
@@ -539,7 +542,7 @@ function renderLeave(mine,groups){
   const to=SHORT[mine.dest]||mine.dest;
   if(!next)return show('NO TRAINS',`No ${mine.line} Line trains to ${to} in the next hour`);
   const left=next.m-need;
-  show(left<=0?'GO NOW':`LEAVE IN ${left} MIN`,`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'}${spare?` + ${spare} spare`:''})`);
+  show(left<=0?'GO NOW':`LEAVE IN ${left} MIN`,`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'}${spare?`, ${spare} spare`:''})`);
 }
 /* Place a train from its GPS fix: snap to a station if within a platform length, else interpolate along the segment it's on. */
 const AT_M=150;
