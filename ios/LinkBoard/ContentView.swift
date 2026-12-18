@@ -101,8 +101,9 @@ struct ContentView: View {
     var body: some View {
         ZStack(alignment: .top) {
             wood.ignoresSafeArea()
+            // Sits between the status bar and the home indicator, so the page's window height is exactly what's visible
+            // and its fit-to-screen code can size the map to fill it.
             BoardWebView(model: model)
-                .ignoresSafeArea(edges: .bottom)
             if model.loadFailed {
                 OfflineView { model.reload(fresh: true) }
             }
@@ -182,6 +183,7 @@ struct BoardWebView: UIViewRepresentable {
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear
+        webView.scrollView.contentInsetAdjustmentBehavior = .never // no extra padding; SwiftUI already keeps it clear of the notch and home bar
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
 

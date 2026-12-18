@@ -947,6 +947,7 @@ function fit(){
   if(Math.abs(z-zoomNow)>.01){zoomNow=z;BOARD.style.zoom=z}
 }
 addEventListener('resize',fit);fit();
+visualViewport?.addEventListener('resize',fit);addEventListener('pageshow',fit);setTimeout(fit,400);setTimeout(fit,1500); // the app's web view can settle its size after first layout
 new ResizeObserver(fit).observe(BOARD);
 }
 </script>
