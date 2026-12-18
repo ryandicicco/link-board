@@ -699,7 +699,7 @@ function routeTo(dest,groups,show,label){
   const g=r.first.map(o=>o.line+'|'+o.head).flatMap(k=>(groups[k]||[]).map(x=>({...x,k}))).sort((a,b)=>a.t-b.t);
   if(!g.length)return show('NO TRAINS',`No trains toward ${to} coming up`);
   const [n,f]=g,[nl,nh]=n.k.split('|');
-  let sub=r.then?`Catch the ${nl} Line toward ${D(nh)} ${whenX(n)}, then switch at ${D(r.x)} to the ${r.then.line} Line toward ${D(r.then.head)} to ${to}.`
+  let sub=r.then?`Catch the ${nl} Line toward ${D(nh)} ${whenX(n)}, then transfer at ${D(r.x)} to the ${r.then.line} Line toward ${D(r.then.head)} to ${to}.`
                 :`Catch the ${nl} Line toward ${D(nh)} to ${to} ${whenX(n)}.`;
   if(f){const [fl,fh]=f.k.split('|');sub+=f.k===n.k?` The following ${D(nh)}-bound train is ${whenX(f)}.`:` The following one is the ${fl} Line toward ${D(fh)} ${whenX(f)}.`}
   return show(headX(n),sub);
