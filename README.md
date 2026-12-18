@@ -10,8 +10,9 @@ A live departure board for Seattle's Link light rail, styled like an LED station
 
 - **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted so the soonest train is on top.
 - **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out (LEAVE IN # MIN) or says GO NOW. It also builds in spare minutes at the station (2 by default, adjustable in Settings), so you're on the platform before the train pulls in.
-- **At the station** (needs the optional location setting). When you're standing at a station, a 📍 YOU'RE HERE tag shows next to the station name and the bottom panel switches from LEAVE IN to NEXT TRAIN IN # MIN, plus when the one after it comes. At your home or work station it assumes your commute. Anywhere else, tap a departure row to pick your line and direction (or tap **Clear** to go back).
-- **Where to?** directions. Also at a station, pick where you're going and the board works out the route: which line and direction, the soonest train if both lines go there, or where to transfer if you need to switch lines. At any station other than your home or work, the Home and Work buttons are shortcuts for this: tap one to get routed there, or tap **Clear** next to Where to? to go back.
+- **Two tabs: Commute and Where to.** The board remembers which one you were on.
+  - **Commute** is the leave-by countdown between your home and work stations. With the location setting on, it opens to whichever of the two is closer, and once you're standing on that platform (a 📍 YOU'RE HERE tag shows up) it switches from LEAVE IN to NEXT TRAIN IN # MIN.
+  - **Where to** is for any other trip. Pick a **From** and **To** station and the board works out the route: which line and direction, the soonest train if both lines go there, or where to transfer. It shows the next trains rather than a leave-by time. With location on, From starts at the station nearest you (📍), and you can change it any time. You can also tap a departure row to just follow that train, or tap a station on the map to start from there.
 - **Live train map** of the 1 and 2 Lines. Each line has two lanes, one per direction, and trains keep right like the real thing. A steady dot means a train is stopped at a station and a blinking dot with an arrow means it's moving.
 - **Service alerts** for the whole 1 and 2 Lines, no matter which station you're looking at. The Alerts button shows an amber count when something affects travel (delays, single tracking, closures). Minor notices like escalator outages are listed separately and don't count toward the badge.
 - **Future lines** (3 Line, 4 Line, Everett, Tacoma Dome, Ballard, West Seattle, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
@@ -36,7 +37,7 @@ Your key and settings are saved in your own browser only. They are never part of
 | Spare time at station | Extra minutes the leave-by time keeps in hand once you get to the station (2 by default, 0 to 15) |
 | Show future lines and stations | Shows planned stations and lines on the map. Off by default |
 | Keep screen awake | Stops the screen from dimming or sleeping while the board is open. Works on the live link (not a local file) in Chrome and Safari, including Add to Home Screen on iPad |
-| Pick home or work station by my location | Off by default. When on, the board shows the station you're standing at (and turns on the at-the-station panel and Where to?), or otherwise whichever of your home and work stations is closer. Your location is only compared to the two stations on your device and is never sent anywhere. See [Privacy](#privacy). Tapping Home or Work yourself overrides it for 20 minutes |
+| Pick home or work station by my location (optional) | Off by default. When on, Commute opens to whichever of your home and work stations is closer and switches to your next train when you're on the platform, and Where to starts from the station nearest you. Your location is only compared to the station coordinates on your device and is never sent anywhere. Tapping Home or Work yourself overrides it for 20 minutes. See [Privacy](#privacy). |
 | Clock | 12-hour or 24-hour |
 | OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
 
@@ -46,7 +47,7 @@ You can also tap any station on the map to see its departures.
 
 ## Test mode
 
-Tap the clock 5 times in a quick burst (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The 5 taps work from a home-screen web app too, and test mode stays on until you tap the clock 5 times again. Pick any station and the board acts as if you're standing on that platform, so you can try the at-the-station panel and Where to? from anywhere. It doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're pretending, and the pretend station resets when you close the tab or app.
+Tap the clock 5 times in a quick burst (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The 5 taps work from a home-screen web app too, and test mode stays on until you tap the clock 5 times again. Pick any station and the board acts as if you're standing on that platform, so you can try the platform view and the nearest-station start of Where to from anywhere. It doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're pretending, and the pretend station resets when you close the tab or app.
 
 ## Privacy
 
@@ -70,9 +71,9 @@ None of it is uploaded, synced, or sent to me or anyone else. That's also why ea
 
 1. Asks your browser for your location when you open the board, when you come back to it, and every few minutes while it's open (every minute while you're at a station). It asks for a precise fix, since it needs to tell whether you're actually standing at a station or just nearby.
 2. Measures the distance from you to the stations, using the station coordinates already built into the page.
-3. If you're within about 200 m of a station, it shows that one in at-the-station mode. Otherwise it shows whichever of your home and work stations is closer.
+3. In Commute, it shows whichever of your home and work stations is closer, and if you're within about 200 m of it, switches to your next train. In Where to, it uses the nearest station as your starting point.
 
-That's it. Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking, and the at-the-station panel and Where to? hide until you turn it back on. Everything else works the same without it.
+That's it. Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking, and the board just won't guess your station for you until you turn it back on. Everything else works the same without it.
 
 ### What the page connects to
 

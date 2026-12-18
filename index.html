@@ -57,8 +57,24 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .locwarn{color:var(--amber);white-space:nowrap}.warn{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
-.destbar{display:flex;align-items:center;gap:10px;font-weight:700;color:#3b2413}.destbar label{white-space:nowrap}
-.clearbtn{display:inline-flex;align-items:center;gap:5px;flex:none}.clearbtn[hidden]{display:none}.clearbtn .ico{width:15px;height:15px;margin:0}.destbar[hidden]{display:none}.destbar select{flex:1;min-width:0}
+.seg{display:flex;width:100%;background:#2a1a0e;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:#e8d3b0;font:700 15px Overpass,sans-serif;padding:8px 0;border-radius:9px;min-height:40px;box-shadow:none;cursor:pointer}
+.seg button[aria-selected="true"]{background:#f1dcbd;color:#2a1a0e}
+.seg button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.seg .ico{width:18px;height:18px;margin:0}
+.fromto{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;font-weight:700;color:#3b2413;width:100%}
+.fromto select{width:100%;min-width:0}.torow{display:flex;gap:8px;min-width:0}.torow select{flex:1}
+@media(max-width:600px){ /* phones: header on one line, From and To side by side, slimmer tabs */
+  .side>.led:has(#clock){display:flex;align-items:center;gap:12px}.side>.led .top{flex:1;font-size:22px}
+  #clock{margin-top:0;font-size:22px}
+  .seg button{min-height:34px;padding:5px 0;font-size:14px}
+  .fromto{grid-template-columns:1fr 1fr;gap:2px 8px}
+  .fromto label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.8}
+  .fromto label[for=wFrom]{grid-column:1;grid-row:1}#wFrom{grid-column:1;grid-row:2}
+  .fromto label[for=wTo]{grid-column:2;grid-row:1}.torow{grid-column:2;grid-row:2}
+  .clearbtn .clr{display:none}.clearbtn{width:44px;justify-content:center;padding:0}
+}
+.clearbtn{display:inline-flex;align-items:center;gap:5px;flex:none}.clearbtn[hidden]{display:none}.clearbtn .ico{width:15px;height:15px;margin:0}
 .btns>button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
 .btns>.iconbtn{flex:0 0 44px;min-width:44px}
 .btns>button:not(.iconbtn){display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:16px;padding-top:2px}
@@ -144,6 +160,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
   <section class="mapwrap" aria-label="Link light rail map"><svg id="map" role="img" aria-label="Map of the 1 Line and 2 Line with live train positions"></svg></section>
 
   <section class="side">
+    <div class="seg" role="tablist" aria-label="Mode"><button type="button" role="tab" id="tCommute"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>Commute</button><button type="button" role="tab" id="tWhere"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M5 6h11l3 2.5L16 11H5z"/><path d="M19 13H8l-3 2.5L8 18h11z"/></svg>Where to</button></div>
     <div class="led">
       <div class="top"><span id="hdr" role="img" aria-label="Seattle"></span><span><span class="bul b1" role="img" aria-label="1 Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">1</text></svg></span><span class="bul b2" role="img" aria-label="2 Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">2</text></svg></span></span></div>
       <div id="clock">--:--</div>
@@ -156,7 +173,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     </div>
 
     <div class="led leave" id="leave"></div>
-    <div class="destbar" id="destBar" hidden><label for="dest">Where to?</label><select id="dest"></select><button id="destClear" class="clearbtn" type="button" hidden aria-label="Clear your train or destination"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Clear</button></div>
+    <div class="fromto" id="fromTo" hidden><label for="wFrom">From</label><select id="wFrom"></select><label for="wTo">To</label><div class="torow"><select id="wTo"></select><button id="destClear" class="clearbtn" type="button" hidden aria-label="Clear destination"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="clr">Clear</span></button></div></div>
 
     <div class="btns">
       <button id="bHome" type="button" aria-label="Home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span class="lbl2">Home</span></button>
@@ -186,7 +203,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
         <label class="chk"><input id="fut" type="checkbox"> Show future lines and stations</label>
         <label class="chk"><input id="awake" type="checkbox"> Keep screen awake <span id="awakeNote" class="anote"></span></label>
         <label class="chk"><input id="autoLoc" type="checkbox"> Pick home or work station by my location (optional) <span id="locNote" class="anote"></span></label>
-        <p class="unote">Opens to whichever of home or work is closer. At any station it shows your next train, and you can tap a train or pick <b>Where to?</b> for directions. Your location never leaves this device.</p>
+        <p class="unote">Commute opens to whichever of home or work is closer and shows your next train on the platform. Where to starts from the station nearest you. Your location never leaves this device.</p>
         <label id="testRow" hidden>Test: pretend I'm at<select id="fakeAt"></select></label>
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
         <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
@@ -210,12 +227,13 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
   <form class="card" id="setupForm">
     <h2>Set up your board</h2>
     <p>Pick the stations you travel between. This stays in your browser only.</p>
+    <p class="unote">The <b>Commute</b> tab counts down when to leave for these two. For any other trip, switch to the <b>Where to</b> tab and pick a station.</p>
     <label>Home station<select id="uHome" required></select></label>
     <label>Work station<select id="uWork" required></select></label>
     <label>Getting to your home station<select id="uMode"><option value="walk">Walking</option><option value="scooter">Scooter</option></select></label>
     <label>Minutes to get there<input id="uMin" type="number" min="0" max="60" value="8" inputmode="numeric"></label>
     <label class="chk wide"><input id="uLoc" type="checkbox"> Pick home or work station by my location (optional)</label>
-    <p class="wide unote">Opens to whichever of your home or work stations is closer. When you're standing at any station, it shows your next train instead, and you can tap a train or pick <b>Where to?</b> for directions. Your location stays on this device and is never sent anywhere.</p>
+    <p class="wide unote">In <b>Commute</b>, opens to whichever of your home or work stations is closer, and shows your next train once you're on the platform. In <b>Where to</b>, starts your trip from the station nearest you. Your location stays on this device and is never sent anywhere.</p>
     <label class="wide">OneBusAway API key (optional)<input id="uKey" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to use the shared TEST key"></label>
     <p class="err" id="uErr"></p>
     <button type="submit">Start</button>
@@ -266,12 +284,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 
 /* ---------- settings ---------- */
-const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,mode:'walk',h12:false,key:'TEST',view:'Westlake'};
+const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,app:'commute',wTo:'',cView:null,mode:'walk',h12:false,key:'TEST',view:'Westlake'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
 /* Hidden test mode: add ?test to the address to get a "pretend I'm at" station picker in Settings. Kept per tab. */
 let TEST=new URLSearchParams(location.search).has('test');try{if(localStorage.getItem('lbTest')==='1')TEST=true}catch(e){} // also turned on by tapping the clock 5 times
 let fakeAt=TEST?sessionStorage.getItem('lbFakeAt')||'':'';
-let atSt=null,pick=null,dest=null,locBad=false; // locBad: the last location check failed
+let atSt=null,pick=null,nearSt=null,fromAuto=true,locBad=false; // nearSt: closest station to you (any distance); fromAuto: Where to's From follows your location
+const WHERE=()=>S.app==='where'; // locBad: the last location check failed
 const WARN='<svg class="warn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.5h.01"/></svg>'; // dest: where you said you're going from here, as {st,to}
  // atSt: station you're physically at (location setting); pick: the row you tapped there, as 'line|head'
 const atHere=()=>!!atSt&&atSt===S.view;
@@ -400,7 +419,7 @@ function drawMap(){
   s+=`<g id="here"></g><g id="trains" filter="url(#glow)"></g>`;
   const svg=$('map');svg.classList.toggle('roomy',!S.future);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
   try{const b=svg.getBBox();if(b.width)svg.setAttribute('viewBox',`${(b.x-8).toFixed(1)} ${(b.y-8).toFixed(1)} ${(b.width+16).toFixed(1)} ${(b.height+16).toFixed(1)}`)}catch(e){}
-  svg.querySelectorAll('.hit').forEach(g=>g.addEventListener('click',()=>{setView(g.dataset.st)}));
+  svg.querySelectorAll('.hit').forEach(g=>g.addEventListener('click',()=>{if(WHERE()){fromAuto=false;pick=null}setView(g.dataset.st)}));
 }
 
 /* ---------- live data ---------- */
@@ -535,21 +554,25 @@ function render(){
   $('rows').innerHTML=depsFor!==st?`<div class="row"><span></span><span class="d">${ledText('...')}</span><span></span></div>`:
     keys.length?keys.map(k=>{
       const g=groups[k].sort((a,b)=>a.t-b.t).slice(0,2),[line,head]=k.split('|');
-      const dr=atHere()&&dest&&dest.st===st?routeFor(st,dest.to):null;
-      const picked=dr?dr.first.some(o=>o.line+'|'+o.head===k):atHere()&&pick&&pick.st===st?pick.k===k:null;
-      const isMine=picked!==null?picked:mine&&line===mine.line&&head===mine.head;
+      const dr=WHERE()&&S.wTo&&S.wTo!==st?routeFor(st,S.wTo):null;
+      const isMine=WHERE()?(dr?dr.first.some(o=>o.line+'|'+o.head===k):!!(pick&&pick.st===st&&pick.k===k)):mine&&line===mine.line&&head===mine.head;
       const ms=g.map(x=>`<span class="${x.live?'':'sched'}">${ledText(x.m<=0?'Now':x.m)}</span>`).join(ledText(',')+' ');
-      return `<div class="row l${line}${isMine?' mine':''}${atHere()?' pickable':''}" data-k="${esc(k)}"${atHere()?` role="button" tabindex="0" aria-pressed="${!!isMine}"`:''}><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m">${ms}</span></div>`;
+      return `<div class="row l${line}${isMine?' mine':''}${WHERE()?' pickable':''}" data-k="${esc(k)}"${WHERE()?` role="button" tabindex="0" aria-pressed="${!!isMine}"`:''}><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m">${ms}</span></div>`;
     }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
   $('status').innerHTML=esc(err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…')+(S.autoLoc&&locBad&&!fakeAt?` · <span class="locwarn">${WARN}Location unknown</span>`:'')+(fakeAt?` · <span class="locwarn">TEST: at ${esc(SHORT[fakeAt]||fakeAt)}</span>`:'');
-  {const bar=$('destBar'),sel=$('dest');bar.hidden=!atHere();
-   if(atHere()&&bar.dataset.st!==st){bar.dataset.st=st;sel.innerHTML=stationOpts.replace('<option value="" disabled>Choose a station</option>','<option value="">Choose a station</option>').replace(`<option>${esc(st)}</option>`,`<option disabled>${esc(st)} (you're here)</option>`)}
-   if(document.activeElement!==sel)sel.value=dest&&dest.st===st?dest.to:'';
-   $('destClear').hidden=!(atHere()&&((dest&&dest.st===st)||(pick&&pick.st===st)))}
+  {const w=WHERE();$('tCommute').setAttribute('aria-selected',!w);$('tWhere').setAttribute('aria-selected',w);
+   $('tCommute').tabIndex=w?-1:0;$('tWhere').tabIndex=w?0:-1;
+   $('fromTo').hidden=!w;for(const id of ['bHome','bWork','bMode'])$(id).hidden=w;
+   if(w){const f=$('wFrom'),t=$('wTo'),key=st+'|'+(nearSt||'')+'|'+S.wTo;
+     if(f.dataset.key!==key){f.dataset.key=key;
+       const shortOpts=o=>o.replace(/<option>([^<]+)<\/option>/g,(m,n)=>{const full=n.replace(/&#39;/g,"'").replace(/&amp;/g,'&');return `<option value="${n}">${esc(SHORT[full]||full)}</option>`});
+       f.innerHTML=(nearSt?`<option value="@near">📍 ${esc(SHORT[nearSt]||nearSt)}</option>`:'')+shortOpts(stationOpts.replace('<option value="" disabled>Choose a station</option>',''));
+       t.innerHTML=shortOpts(stationOpts.replace('<option value="" disabled>Choose a station</option>','<option value="">Choose a station</option>').replace(`<option>${esc(st)}</option>`,`<option disabled>${esc(SHORT[st]||st)} (from)</option>`))}
+     if(document.activeElement!==f)f.value=fromAuto&&nearSt&&nearSt===st?'@near':st;
+     if(document.activeElement!==t)t.value=S.wTo&&S.wTo!==st?S.wTo:'';
+     $('destClear').hidden=!(S.wTo||(pick&&pick.st===st))}}
   renderLeave(mine,groups);renderTrains();renderAlerts();
-  $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter':'Walking');{const rb=atHere()&&S.view!==S.home&&S.view!==S.work,dt=dest&&dest.st===S.view?dest.to:null;
-   $('bHome').setAttribute('aria-pressed',rb?dt===S.home:S.view===S.home);$('bWork').setAttribute('aria-pressed',rb?dt===S.work:S.view===S.work);
-   $('bHome').title=rb?'Route me home':'Home station';$('bWork').title=rb?'Route me to work':'Work station';}
+  $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter':'Walking');$('bHome').setAttribute('aria-pressed',S.view===S.home);$('bWork').setAttribute('aria-pressed',S.view===S.work);
 }
 function tripFor(st){
   if(!S.home||!S.work||(st!==S.home&&st!==S.work))return null;
@@ -579,41 +602,49 @@ function routeFor(a,b){
   }
   return best;
 }
+/* Commute platform mode: you're standing at your home or work station, so show your next train instead of a leave-by time. */
 function renderPlatform(mine,groups,show){
   if(depsFor!==S.view)return show('...','Waiting for live times');
-  const D=x=>SHORT[x]||x;
-  if(dest&&dest.st===S.view){
-    const r=routeFor(S.view,dest.to),to=D(dest.to);
+  const k=mine.line+'|'+mine.head,H=SHORT[mine.head]||mine.head,g=(groups[k]||[]).slice().sort((a,b)=>a.t-b.t);
+  const where=`toward ${H} to ${SHORT[mine.dest]||mine.dest}`;
+  if(!g.length)return show('NO TRAINS',`No ${mine.line} Line trains ${where} in the next hour`);
+  const [n,f]=g,when=m=>m<=0?'now':`in ${m} min`;
+  show(n.m<=0?'TRAIN ARRIVING NOW':`NEXT TRAIN IN ${n.m} MIN`,`Catch the ${mine.line} Line ${where} ${when(n.m)}.`+(f?` The following ${H}-bound train is ${when(f.m)}.`:''));
+}
+/* Where to mode: next trains from the From station toward wherever you're going (no travel time, just the trains). */
+function renderWhere(groups,show){
+  if(depsFor!==S.view)return show('...','Waiting for live times');
+  const D=x=>SHORT[x]||x,when=m=>m<=0?'now':`in ${m} min`,head=m=>m<=0?'TRAIN ARRIVING NOW':`NEXT TRAIN IN ${m} MIN`;
+  if(S.wTo&&S.wTo!==S.view){
+    const r=routeFor(S.view,S.wTo),to=D(S.wTo);
     if(!r)return show('NO ROUTE',`Couldn't find a Link route to ${to}`);
-    const opts=r.first.map(o=>o.line+'|'+o.head);
-    const g=opts.flatMap(k=>(groups[k]||[]).map(x=>({...x,k}))).sort((a,b)=>a.t-b.t);
+    const g=r.first.map(o=>o.line+'|'+o.head).flatMap(k=>(groups[k]||[]).map(x=>({...x,k}))).sort((a,b)=>a.t-b.t);
     if(!g.length)return show('NO TRAINS',`No trains toward ${to} in the next hour`);
-    const [n,f]=g,[nl,nh]=n.k.split('|'),when=m=>m<=0?'now':`in ${m} min`;
+    const [n,f]=g,[nl,nh]=n.k.split('|');
     let sub=r.then?`Catch the ${nl} Line toward ${D(nh)} ${when(n.m)}, then switch at ${D(r.x)} to the ${r.then.line} Line toward ${D(r.then.head)} to ${to}.`
                   :`Catch the ${nl} Line toward ${D(nh)} to ${to} ${when(n.m)}.`;
     if(f){const [fl,fh]=f.k.split('|');sub+=f.k===n.k?` The following ${D(nh)}-bound train is ${when(f.m)}.`:` The following one is the ${fl} Line toward ${D(fh)} ${when(f.m)}.`}
-    return show(n.m<=0?'TRAIN ARRIVING NOW':`NEXT TRAIN IN ${n.m} MIN`,sub);
+    return show(head(n.m),sub);
   }
-  const mineK=mine?mine.line+'|'+mine.head:null,k=pick&&pick.st===S.view?pick.k:mineK;
-  if(!k)return show('WHICH TRAIN?',S.home&&S.work?'Tap a train above, choose Where to? below, or tap Home or Work to get routed there.':'Tap a train above or choose Where to? below.');
-  const [line,head]=k.split('|'),H=SHORT[head]||head,g=(groups[k]||[]).slice().sort((a,b)=>a.t-b.t);
-  const where=k===mineK?`toward ${H} to ${SHORT[mine.dest]||mine.dest}`:`toward ${H}`;
-  if(!g.length)return show('NO TRAINS',`No ${line} Line trains ${where} in the next hour`);
-  const [n,f]=g,when=m=>m<=0?'now':`in ${m} min`;
-  show(n.m<=0?'TRAIN ARRIVING NOW':`NEXT TRAIN IN ${n.m} MIN`,`Catch the ${line} Line ${where} ${when(n.m)}.`+(f?` The following ${H}-bound train is ${when(f.m)}.`:''));
+  if(pick&&pick.st===S.view){
+    const [line,h]=pick.k.split('|'),H=D(h),g=(groups[pick.k]||[]).slice().sort((a,b)=>a.t-b.t);
+    if(!g.length)return show('NO TRAINS',`No ${line} Line trains toward ${H} in the next hour`);
+    const [n,f]=g;return show(head(n.m),`Catch the ${line} Line toward ${H} ${when(n.m)}.`+(f?` The following ${H}-bound train is ${when(f.m)}.`:''));
+  }
+  show('WHERE TO?','Choose a station below, or tap a train above.');
 }
 $('rows').addEventListener('click',e=>{
-  const r=e.target.closest('.row[data-k]');if(!r||!atHere())return;
-  const k=r.dataset.k;pick=pick&&pick.st===S.view&&pick.k===k&&!dest?null:{st:S.view,k}; // tap again to go back to the default
-  dest=null;
-  render();
+  const r=e.target.closest('.row[data-k]');if(!r||!WHERE())return;
+  const k=r.dataset.k;pick=pick&&pick.st===S.view&&pick.k===k&&!S.wTo?null:{st:S.view,k}; // tap again to undo
+  S.wTo='';save();render();
 });
 $('rows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.row[data-k]')){e.preventDefault();e.target.click()}});
 function renderLeave(mine,groups){
   const el=$('leave');
   // The LED words are drawn as pictures, so give the panel a plain-text label for screen readers.
   const show=(head,sub,html)=>{el.setAttribute('aria-label',head?`${head}. ${sub}`:sub);el.innerHTML=html||`<b>${ledText(head)}</b>${ledText(sub)}`};
-  if(atHere())return renderPlatform(mine,groups,show);
+  if(WHERE())return renderWhere(groups,show);
+  if(atHere()&&mine)return renderPlatform(mine,groups,show);
   if(mine&&depsFor!==S.view)return show('...','Waiting for live times');
   if(!mine){const a=`Showing ${SHORT[S.view]||S.view}.`,b=S.home&&S.work?'Tap Home or Work for a leave-by time.':'Set your home and work stations for a leave-by time.';
     return show('',`${a} ${b}`,`<span>${ledText(a)}</span><span style="display:block;font-size:.8em;opacity:.8;margin-top:.3em">${ledText(b)}</span>`)}
@@ -663,7 +694,7 @@ function renderTrains(){
 }
 
 /* ---------- controls ---------- */
-function setView(st){S.view=st;save();deps=[];depsFor='';render();refreshSoon()}
+function setView(st){S.view=st;if(!WHERE()&&(st===S.home||st===S.work))S.cView=st;save();deps=[];depsFor='';render();refreshSoon()}
 let timer;function refreshSoon(){clearTimeout(timer);refresh().finally(()=>{timer=setTimeout(loop,(own()?15000:30000)*(1+backoff))})}
 function loop(){refreshSoon()}
 const names=[...ORDER1,...LINE2_EAST.filter(n=>!ORDER1.includes(n))];
@@ -672,8 +703,14 @@ const shared=ORDER1.slice(0,ORDER1.indexOf("Int'l Dist/Chinatown")+1),only1=ORDE
 const grp=(label,list)=>`<optgroup label="${esc(label)}">${list.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`;
 const stationOpts='<option value="" disabled>Choose a station</option>'+grp('1/2 Lines',shared)+grp('1 Line',only1)+grp('2 Line',only2);
 for(const id of ['sHome','sWork','uHome','uWork'])$(id).innerHTML=stationOpts;
-$('dest').onchange=e=>{const v=e.target.value;dest=v?{st:S.view,to:v}:null;pick=null;render()};
-$('destClear').onclick=()=>{dest=null;pick=null;render()};
+$('wTo').onchange=e=>{S.wTo=e.target.value;pick=null;save();render()};
+$('wFrom').onchange=e=>{const v=e.target.value;pick=null;if(v==='@near'){fromAuto=true;if(nearSt)setView(nearSt)}else{fromAuto=false;setView(v)}};
+function setApp(a){if(S.app===a)return;
+  if(a==='where'){if(S.view===S.home||S.view===S.work)S.cView=S.view;S.app=a;save();pick=null;fromAuto=true;if(nearSt&&nearSt!==S.view)setView(nearSt);else render();locPick()}
+  else{S.app=a;save();pick=null;const back=S.cView||S.home;manualAt=0;if(back&&back!==S.view)setView(back);else render();locPick()}}
+$('tCommute').onclick=()=>setApp('commute');$('tWhere').onclick=()=>setApp('where');
+document.querySelector('.seg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setApp(WHERE()?'commute':'where');$(WHERE()?'tWhere':'tCommute').focus()}});
+$('destClear').onclick=()=>{S.wTo='';pick=null;save();render()};
 $('sHome').value=S.home||'';$('sWork').value=S.work||'';$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('scHome').value=S.sHome;$('scWork').value=S.sWork;$('buf').value=S.buffer;
 $('sHome').onchange=e=>{S.home=e.target.value;save();setView(S.home)};
 $('sWork').onchange=e=>{S.work=e.target.value;save();setView(S.work)};
@@ -728,11 +765,11 @@ const locNote=(t,bad)=>{$('locNote').innerHTML=t?(bad?`<span class="locwarn">${W
 const km=(a,b)=>Math.hypot((a[0]-b[0])*111.2,(a[1]-b[1])*111.2*Math.cos(a[0]*Math.PI/180));
 function locPick(){
   if(fakeAt&&GEO[fakeAt])return onPos({coords:{latitude:GEO[fakeAt][0],longitude:GEO[fakeAt][1],accuracy:5}});
-  if(!S.autoLoc){locNote('');locBad=false;if(atSt){atSt=null;pick=null;dest=null;render()}return}
+  if(!S.autoLoc){locNote('');locBad=false;if(atSt){atSt=null;nearSt=null;pick=null;render()}return}
   if(!S.home||!S.work){locNote('set Home and Work first');return}
   if(!navigator.geolocation||!isSecureContext){locNote(location.protocol==='file:'?'works on the web link, not a local file':'not supported here');return}
   navigator.geolocation.getCurrentPosition(p=>{if(S.autoLoc&&!fakeAt)onPos(p)},e=>{locBad=true;locNote(e.code===1?'Location blocked in browser settings':'Location unknown',true);
-    atSt=null;pick=null;dest=null;render()}, // no location, so no at-the-station mode or Where to?
+    atSt=null;nearSt=null;pick=null;render()}, // no location, so no at-the-station mode or Where to?
   {enableHighAccuracy:true,maximumAge:30000,timeout:15000});
 }
 function onPos(p){
@@ -740,8 +777,10 @@ function onPos(p){
     // Standing at a station? Within AT_KM of its center, with a fix sharp enough to trust.
     let near=null,nd=1e9;for(const n of new Set(Object.values(STOPS)))if(GEO[n]){const d=km(me,GEO[n]);if(d<nd){nd=d;near=n}}
     const here=nd<=AT_KM&&(p.coords.accuracy||999)<=300?near:null;
-    locBad=false;if(here!==atSt){atSt=here;pick=null;dest=null}
-    const st=atSt||(dh<=dw?S.home:S.work)||S.view;
+    locBad=false;atSt=here;nearSt=near;
+    if(WHERE()){locNote(atSt?`at ${SHORT[atSt]||atSt}`:`nearest: ${SHORT[near]||near}`);
+      if(fromAuto&&near&&near!==S.view&&$('setup').hidden!==false){pick=null;setView(near)}else render();return}
+    const st=(atSt&&(atSt===S.home||atSt===S.work)?atSt:null)||(dh<=dw?S.home:S.work)||S.view;
     locNote(atSt?`at ${SHORT[atSt]||atSt}`:`nearest: ${SHORT[st]||st}`);
     if(st!==S.view&&Date.now()-manualAt>HOLD&&$('setup').hidden!==false)setView(st);else render();
 }
@@ -749,8 +788,8 @@ $('autoLoc').checked=!!S.autoLoc;
 function setTest(on){
   TEST=on;$('testRow').hidden=!on;
   if(on){$('fakeAt').innerHTML='<option value="">Real location</option>'+stationOpts.replace('<option value="" disabled>Choose a station</option>','');$('fakeAt').value=fakeAt;
-  $('fakeAt').onchange=e=>{fakeAt=e.target.value;sessionStorage.setItem('lbFakeAt',fakeAt);manualAt=0;atSt=null;pick=null;dest=null;locNote('');locPick();if(!fakeAt)render()}}
-  else if(fakeAt){fakeAt='';sessionStorage.removeItem('lbFakeAt');atSt=null;pick=null;dest=null;locNote('');locPick();render()}
+  $('fakeAt').onchange=e=>{fakeAt=e.target.value;sessionStorage.setItem('lbFakeAt',fakeAt);manualAt=0;atSt=null;nearSt=null;pick=null;locNote('');locPick();if(!fakeAt)render()}}
+  else if(fakeAt){fakeAt='';sessionStorage.removeItem('lbFakeAt');atSt=null;nearSt=null;pick=null;locNote('');locPick();render()}
 }
 setTest(TEST);
 // Hidden switch: tap the clock 5 times in a quick burst (each tap within TAP_GAP ms of the last) to turn test mode on or off.
@@ -758,7 +797,7 @@ setTest(TEST);
   if(taps.length>=5){taps=[];const on=!TEST;try{on?localStorage.setItem('lbTest','1'):localStorage.removeItem('lbTest')}catch(e){}setTest(on);toast(on?'Test mode on. Pick a station in Settings.':'Test mode off')}})}
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
   t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
-$('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();if(S.autoLoc)manualAt=0;else{atSt=null;pick=null;render()}locPick()};
+$('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();if(S.autoLoc)manualAt=0;else{atSt=null;nearSt=null;pick=null;render()}locPick()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)locPick()});
 let locTick=0;setInterval(()=>{locTick++;if(!document.hidden&&(atSt||locTick%3===0))locPick()},60000); // every minute while at a station, otherwise every 3
 locPick();
@@ -767,11 +806,8 @@ wake();
 $('fut').onchange=e=>{S.future=e.target.checked;save();layout();drawMap();render()};
 $('clk').onchange=e=>{S.h12=e.target.value==='12';save();render()};
 $('bMode').onclick=()=>{S.mode=S.mode==='scooter'?'walk':'scooter';save();render()};
-// At a station that isn't home or work, Home and Work become "route me there" (fills in Where to?; tap again to clear).
-const goTo=to=>{dest=dest&&dest.st===S.view&&dest.to===to?null:{st:S.view,to};pick=null;render()};
-const routeBtn=()=>atHere()&&S.view!==S.home&&S.view!==S.work;
-$('bHome').onclick=()=>{if(routeBtn()&&S.home)return goTo(S.home);manualAt=Date.now();S.home?setView(S.home):openSetup()};
-$('bWork').onclick=()=>{if(routeBtn()&&S.work)return goTo(S.work);manualAt=Date.now();S.work?setView(S.work):openSetup()};
+$('bHome').onclick=()=>{manualAt=Date.now();S.home?setView(S.home):openSetup()};
+$('bWork').onclick=()=>{manualAt=Date.now();S.work?setView(S.work):openSetup()};
 /* First-run setup: no stations are preset, so nobody's commute is baked into the page */
 function openSetup(){
   $('uHome').value=S.home||'';$('uWork').value=S.work||'';$('uMode').value=S.mode;
@@ -808,7 +844,7 @@ function fit(){
     svg.style.maxHeight='';
     const rest=BOARD.offsetHeight-svg.getBoundingClientRect().height;
     const link=document.querySelector('.repo'),lh=link?link.offsetHeight+8:0; // leave room for the GitHub link under the board
-    svg.style.maxHeight=Math.max(200,vh-24-rest-lh)+'px';
+    svg.style.maxHeight=Math.max(150,vh-24-rest-lh)+'px';
     return}
   {const svg=document.querySelector('.mapwrap svg');if(svg)svg.style.maxHeight=''}
   BOARD.style.width=DESIGN_W+'px';
