@@ -89,6 +89,9 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .btns>.iconbtn{flex:0 0 44px;min-width:44px}
 .btns>button:not(.iconbtn){display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:16px;padding-top:2px}
 .btns>button:not(.iconbtn) .ico{width:19px;height:19px;margin:0;flex:none;transform:translateY(-2px)}
+.blabels{display:grid;grid-template-columns:repeat(4,1fr) 44px;column-gap:8px;margin-bottom:-6px;font:700 11px/1 Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#3b2413;opacity:.8}
+.blabels span{padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bl-from{grid-column:1/3}.bl-how{grid-column:3}
+@media(max-width:600px){.blabels{grid-template-columns:repeat(5,1fr)}.bl-how{grid-column:3/5}}
 .wlbl{display:none}
 /* Where to: only Alerts and Settings are left, so they get their labels back and the gear grows to match */
 .btns.wide>.iconbtn{flex:1 1 0;width:auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 8px;font-size:16px;min-width:0}
@@ -189,6 +192,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     <div class="led leave" id="leave"></div>
     <div class="fromto" id="fromTo" hidden><label for="wFrom">From</label><select id="wFrom"></select><label for="wTo">To</label><div class="torow"><select id="wTo"></select><button id="destClear" class="clearbtn" type="button" hidden aria-label="Clear destination"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg><span class="clr">Clear</span></button></div></div>
 
+    <div class="blabels" id="bLabels" aria-hidden="true"><span class="bl-from">Leaving from</span><span class="bl-how">Getting there</span></div>
     <div class="btns">
       <button id="bHome" type="button" aria-label="Home"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg><span class="lbl2">Home</span></button>
       <button id="bWork" type="button" aria-label="Work"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="18" height="12.5" rx="2"/><path d="M9 7.5V5.5a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 5.5v2"/><path d="M3 13h18"/></svg><span class="lbl2">Work</span></button>
@@ -589,7 +593,7 @@ function render(){
   $('status').innerHTML=esc(err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…')+(S.autoLoc&&locBad&&!fakeAt?` · <span class="locwarn">${WARN}Location unknown</span>`:'')+(fakeAt?` · <span class="locwarn">TEST: at ${esc(SHORT[fakeAt]||fakeAt)}</span>`:'');
   {const w=WHERE();$('tCommute').setAttribute('aria-selected',!w);$('tWhere').setAttribute('aria-selected',w);
    $('tCommute').tabIndex=w?-1:0;$('tWhere').tabIndex=w?0:-1;
-   $('fromTo').hidden=!w;for(const id of ['bHome','bWork','bMode'])$(id).hidden=w;document.querySelector('.btns').classList.toggle('wide',w);$('bSettings').setAttribute('aria-label','Settings');
+   $('fromTo').hidden=!w;for(const id of ['bHome','bWork','bMode'])$(id).hidden=w;document.querySelector('.btns').classList.toggle('wide',w);$('bLabels').hidden=w;$('bSettings').setAttribute('aria-label','Settings');
    if(w){const f=$('wFrom'),t=$('wTo'),key=st+'|'+(nearSt||'')+'|'+S.wTo;
      if(f.dataset.key!==key){f.dataset.key=key;
        const shortOpts=o=>o.replace(/<option>([^<]+)<\/option>/g,(m,n)=>{const full=n.replace(/&#39;/g,"'").replace(/&amp;/g,'&');return `<option value="${n}">${esc(SHORT[full]||full)}</option>`});
