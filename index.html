@@ -629,9 +629,9 @@ function render(){
    if(!w){const lf=document.querySelector('.bl-from'),nm=st===S.home?'Home':st===S.work?'Work':(SHORT[st]||st);if(awayHere()){const to=goTo==='home'?'Home':goTo==='work'?'Work':'';lf.textContent=to?`From ${nm} to ${to}`:`From ${nm}, going to:`;if(lf.scrollWidth>lf.clientWidth)lf.textContent=to?'Going to: '+to:'Going to:'}else{lf.textContent='Leaving from: '+nm;if(lf.scrollWidth>lf.clientWidth)lf.textContent='From: '+nm}} // shorter wording if it won't fit$('bSettings').setAttribute('aria-label','Settings');
    if(w){const f=$('wFrom'),t=$('wTo'),key=st+'|'+(nearSt||'')+'|'+S.wTo;
      if(f.dataset.key!==key){f.dataset.key=key;
-       const shortOpts=o=>o.replace(/<option>([^<]+)<\/option>/g,(m,n)=>{const full=n.replace(/&#39;/g,"'").replace(/&amp;/g,'&');return `<option value="${n}">${esc(SHORT[full]||full)}</option>`});
-       f.innerHTML=(nearSt?`<option value="@near">📍 ${esc(SHORT[nearSt]||nearSt)}</option>`:'')+shortOpts(stationOpts.replace('<option value="" disabled>Choose a station</option>',''));
-       t.innerHTML=shortOpts(stationOpts.replace('<option value="" disabled>Choose a station</option>','<option value="">Choose a station</option>').replace(`<option>${esc(st)}</option>`,`<option disabled>${esc(SHORT[st]||st)} (from)</option>`))}
+       const shortOpts=o=>o.replace(/<option>([^<]+)<\/option>/g,(m,n)=>{const full=n.replace(/&#39;/g,"'").replace(/&amp;/g,'&');return `<option value="${n}">${esc(full)}</option>`});
+       f.innerHTML=(nearSt?`<option value="@near">📍 ${esc(nearSt)}</option>`:'')+shortOpts(stationOpts.replace('<option value="" disabled>Choose a station</option>',''));
+       t.innerHTML=shortOpts(stationOpts.replace('<option value="" disabled>Choose a station</option>','<option value="">Choose a station</option>').replace(`<option>${esc(st)}</option>`,`<option disabled>${esc(st)} (from)</option>`))}
      if(document.activeElement!==f)f.value=fromAuto&&nearSt&&nearSt===st?'@near':st;
      if(document.activeElement!==t)t.value=S.wTo&&S.wTo!==st?S.wTo:'';
      $('destClear').hidden=!(S.wTo||(pick&&pick.st===st))}}
