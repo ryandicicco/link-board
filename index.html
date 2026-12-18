@@ -876,13 +876,26 @@ const locNote=(t,bad)=>{$('locNote').innerHTML=t?(bad?`<span class="locwarn">${W
 const km=(a,b)=>Math.hypot((a[0]-b[0])*111.2,(a[1]-b[1])*111.2*Math.cos(a[0]*Math.PI/180));
 function locPick(){
   if(fakeAt&&GEO[fakeAt])return onPos({coords:{latitude:GEO[fakeAt][0],longitude:GEO[fakeAt][1],accuracy:5}});
-  if(!S.autoLoc){locNote('');locBad=false;if(atSt){atSt=null;nearSt=null;pick=null;render()}return}
+  if(!S.autoLoc){locWatch();locNote('');locBad=false;if(atSt){atSt=null;nearSt=null;pick=null;render()}return}
   if(!S.home||!S.work){locNote('set Home and Work first');return}
   if(!navigator.geolocation||!isSecureContext){locNote(location.protocol==='file:'?'works on the web link, not a local file':'not supported here');return}
-  navigator.geolocation.getCurrentPosition(p=>{if(S.autoLoc&&!fakeAt)onPos(p)},e=>{locBad=true;locNote(e.code===1?'Location blocked in browser settings':'Location unknown',true);
-    atSt=null;nearSt=null;pick=null;render()}, // no location, so no at-the-station mode or Where to?
-  {enableHighAccuracy:true,maximumAge:30000,timeout:15000});
+  navigator.geolocation.getCurrentPosition(gotPos,locErr,{enableHighAccuracy:true,maximumAge:15000,timeout:15000});
+  locWatch();
 }
+function locErr(e){if(e.code!==1&&lastFix)return; // keep the last good fix through a brief dropout (tunnels, underground stations)
+  locBad=true;locNote(e.code===1?'Location blocked in browser settings':'Location unknown',true);
+  atSt=null;nearSt=null;pick=null;render()} // no location, so no at-the-station mode or Where to?
+/* While the board is on screen, follow location continuously (watchPosition) instead of checking every few minutes,
+   so riding a train from one station to the next updates within seconds. Stops when the board is hidden. */
+let watchId=null,lastFix=null;
+function gotPos(p){if(!S.autoLoc||fakeAt)return;
+  const me=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy||9999;
+  if(acc>2000&&lastFix&&Date.now()-lastFix.t<10*60000)return; // a rough cell-tower guess (common underground) doesn't override a recent good fix
+  if(lastFix&&km(me,lastFix.me)<.025&&Date.now()-lastFix.t<20000)return; // hasn't moved: skip the redraw
+  lastFix={me,t:Date.now()};onPos(p)}
+function locWatch(){const want=S.autoLoc&&!fakeAt&&!document.hidden&&S.home&&S.work&&navigator.geolocation&&isSecureContext;
+  if(want&&watchId===null)watchId=navigator.geolocation.watchPosition(gotPos,locErr,{enableHighAccuracy:true,maximumAge:10000});
+  if(!want&&watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}}
 function onPos(p){
     const me=[p.coords.latitude,p.coords.longitude],dh=S.home?km(me,GEO[S.home]):1e9,dw=S.work?km(me,GEO[S.work]):1e9;
     // Standing at a station? Within AT_KM of its center, with a fix sharp enough to trust.
@@ -899,7 +912,7 @@ $('autoLoc').checked=!!S.autoLoc;
 function setTest(on){
   TEST=on;$('testRow').hidden=!on;
   if(on){$('fakeAt').innerHTML='<option value="">Real location</option>'+stationOpts.replace('<option value="" disabled>Choose a station</option>','');$('fakeAt').value=fakeAt;
-  $('fakeAt').onchange=e=>{fakeAt=e.target.value;sessionStorage.setItem('lbFakeAt',fakeAt);manualAt=0;atSt=null;nearSt=null;pick=null;locNote('');locPick();if(!fakeAt)render()}}
+  $('fakeAt').onchange=e=>{fakeAt=e.target.value;sessionStorage.setItem('lbFakeAt',fakeAt);manualAt=0;atSt=null;nearSt=null;pick=null;lastFix=null;locNote('');locPick();locWatch();if(!fakeAt)render()}}
   else if(fakeAt){fakeAt='';sessionStorage.removeItem('lbFakeAt');atSt=null;nearSt=null;pick=null;locNote('');locPick();render()}
 }
 setTest(TEST);
@@ -908,8 +921,8 @@ setTest(TEST);
   if(taps.length>=5){taps=[];const on=!TEST;try{on?localStorage.setItem('lbTest','1'):localStorage.removeItem('lbTest')}catch(e){}setTest(on);toast(on?'Test mode on. Pick a station in Settings.':'Test mode off')}})}
 function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
   t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
-$('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();if(S.autoLoc)manualAt=0;else{atSt=null;nearSt=null;pick=null;render()}locPick()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)locPick()});
+$('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();lastFix=null;if(S.autoLoc)manualAt=0;else{atSt=null;nearSt=null;pick=null;render()}locPick();locWatch()};
+document.addEventListener('visibilitychange',()=>{document.hidden?locWatch():locPick()});
 let locTick=0;setInterval(()=>{locTick++;if(!document.hidden&&(atSt||locTick%3===0))locPick()},60000); // every minute while at a station, otherwise every 3
 locPick();
 addEventListener('pointerdown',()=>{if(S.awake&&!wakeLockObj)wake()});
