@@ -222,7 +222,8 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
   <div class="card alertcard stmapcard">
     <h2 id="stmapTitle">Station map</h2>
     <iframe id="stmapFrame" title="Station layout map" referrerpolicy="no-referrer" allow="fullscreen"></iframe>
-    <p class="note">Interactive layout from GoodMaps, the wayfinding app Sound Transit uses. <a id="stmapOpen" href="#" target="_blank" rel="noopener">Open in GoodMaps</a></p>
+    <p class="note" id="stmapNote">Interactive layout from GoodMaps, the wayfinding app Sound Transit uses. <a id="stmapOpen" href="#" target="_blank" rel="noopener">Open in GoodMaps</a></p>
+    <p class="note" id="stmapNone" hidden>This station's layout is in the GoodMaps app, but Sound Transit hasn't published a web link for it yet. Open GoodMaps and pick the station there: <a href="https://apps.apple.com/app/id6444539843" target="_blank" rel="noopener">App Store</a> · <a href="https://play.google.com/store/apps/details?id=com.goodmapsapp" target="_blank" rel="noopener">Google Play</a></p>
     <button type="button" id="stmapClose">Close</button>
   </div>
 </div>
@@ -559,7 +560,7 @@ function render(){
    const hh=S.h12?String(h%12||12):String(h).padStart(2,'0'),ap=S.h12?(h<12?' AM':' PM'):'';
    $('clock').innerHTML=ledText(hh+':'+m+ap,now.getSeconds()%2===1);
    $('clock').setAttribute('aria-label',`${hh}:${m}${ap}`);}
-  const st=S.view;{const n=$('stName'),gm=GOODMAPS[st];n.innerHTML=ledText((SHORT[st]||st).toUpperCase())+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>YOU'RE HERE</span>`:'');
+  const st=S.view;{const n=$('stName'),gm=GOODMAPS[st]||(ORDER1.includes(st)||ORDER2.includes(st));n.innerHTML=ledText((SHORT[st]||st).toUpperCase())+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>YOU'RE HERE</span>`:'');
    n.setAttribute('aria-label',(SHORT[st]||st)+(atHere()?", you're here":'')+(gm?'. Open station map':''));n.classList.toggle('maplink',!!gm);gm?(n.setAttribute('role','button'),n.tabIndex=0,n.title='Station map'):(n.removeAttribute('role'),n.removeAttribute('tabindex'),n.title='')}
   const mine=tripFor(st);
   const groups={};
@@ -743,12 +744,13 @@ $('alertList').addEventListener('click',e=>{const b=e.target.closest('.more');if
 $('alertsClose').onclick=()=>closePop('alerts');
 /* Popups: Alerts and Settings close on Done/Close, a tap outside, or Esc. The first-run setup card does not. */
 const closePop=id=>{if($(id).hidden)return;$(id).hidden=true;if(id==='stmap'){$('stmapFrame').src='about:blank';$('stName').focus();return}$(id==='alerts'?'bAlerts':'bSettings').focus()};
-function openStMap(){const st=S.view,gm=GOODMAPS[st];if(!gm)return;
-  const url=GM_HOST+gm+(gm.includes('?')?'&theme=light':'');
-  $('stmapTitle').textContent=`${SHORT[st]||st} station map`;$('stmapFrame').title=`${SHORT[st]||st} station layout map`;
-  $('stmapFrame').src=url;$('stmapOpen').href=url;$('stmap').hidden=false;$('stmapClose').focus()}
+function openStMap(){const st=S.view,gm=GOODMAPS[st];if(!gm&&!ORDER1.includes(st)&&!ORDER2.includes(st))return;
+  $('stmapTitle').textContent=`${SHORT[st]||st} station map`;
+  $('stmapFrame').hidden=$('stmapNote').hidden=!gm;$('stmapNone').hidden=!!gm; // no web link yet: point to the app instead
+  if(gm){const url=GM_HOST+gm+(gm.includes('?')?'&theme=light':'');$('stmapFrame').title=`${SHORT[st]||st} station layout map`;$('stmapFrame').src=url;$('stmapOpen').href=url}
+  $('stmap').hidden=false;$('stmapClose').focus()}
 $('stName').addEventListener('click',openStMap);
-$('stName').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&GOODMAPS[S.view]){e.preventDefault();openStMap()}});
+$('stName').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&$('stName').classList.contains('maplink')){e.preventDefault();openStMap()}});
 $('stmapClose').onclick=()=>closePop('stmap');
 for(const id of ['alerts','settings','stmap'])$(id).addEventListener('click',e=>{if(e.target.id===id)closePop(id)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){closePop('alerts');closePop('settings');closePop('stmap')}});
