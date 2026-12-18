@@ -403,8 +403,11 @@ function drawMap(){
   let s=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   // lake + island
   // Lake Washington + Mercer Island: ST Water Blue / Parks Green deepened toward Wave Teal so they hold their own against the wood
-  s+=`<rect x="${TX+90}" y="${yI-ROW*4.1}" width="72" height="${ROW*11.6}" rx="16" fill="#7DB9D2" stroke="#007297" stroke-opacity=".55" stroke-width="1"/>`;
-  s+=`<rect x="${TX+116}" y="${yI-ROW*1.9}" width="20" height="${ROW*4.7}" rx="9" fill="#A3C97F" stroke="#5c7f3f" stroke-opacity=".55" stroke-width=".8"/>`;
+  // Lake Washington and Mercer Island. When rows are spread out (full-screen map), the lake gets wider and rounder so it doesn't look stretched;
+  // it only grows to the east, staying clear of the station names on the left and the 2 Line on the right.
+  {const k=Math.min(1,Math.max(0,(ROW/ROW_OFF-1)/2)),lw=72+14*k,lr=16+18*k,cx=TX+90+lw/2,iw=20+5*k;
+   s+=`<rect x="${TX+90}" y="${yI-ROW*4.1}" width="${lw}" height="${ROW*11.6}" rx="${lr}" fill="#7DB9D2" stroke="#007297" stroke-opacity=".55" stroke-width="1"/>`;
+   s+=`<rect x="${(Math.min(cx,TX+126+iw/2-4)-iw/2).toFixed(1)}" y="${yI-ROW*(1.9-.5*k)}" width="${iw}" height="${ROW*(4.7-1.4*k)}" rx="${iw/2}" fill="#A3C97F" stroke="#5c7f3f" stroke-opacity=".55" stroke-width=".8"/>`}
   s+=`<text class="area" x="${TX-16}" y="${Y['Mountlake Terrace']+4}" text-anchor="end">Seattle</text>`;
   s+=`${S.future?`<text class="area" x="${SBX-16}" y="${yI-88}" text-anchor="end">Bellevue</text>`:`<text class="area" x="${SBX+17}" y="${yI+ROW*2.2}">Bellevue</text>`}`;
   // channel the strips sit in
