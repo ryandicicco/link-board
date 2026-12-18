@@ -109,7 +109,9 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 [hidden]{display:none!important} /* layout rules like .set label{display:grid} must never un-hide things */
-.set label{display:grid;gap:4px;font-weight:700;font-size:13px}
+.set label{display:grid;gap:4px;font-weight:700;font-size:13px;align-content:end} /* boxes line up even when one label wraps */
+.set .chk{flex-wrap:wrap}.chk .ctext{flex:1 1 0;min-width:0}.chk .anote:not(:empty){flex-basis:100%;padding-left:32px;margin-top:-8px} /* notes like (nearest: X) go on their own line */
+.alist.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent)} /* fades out when there's more to scroll */
 .set .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
 .setup{position:fixed;inset:0;background:rgba(20,12,6,.72);display:grid;place-items:center;padding:16px;z-index:10}
 .setup[hidden]{display:none}
@@ -224,8 +226,8 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
         <label>Scooter to work station (min)<input id="scWork" type="number" min="0" max="60" inputmode="numeric"></label>
         <label>Spare time at station (min)<input id="buf" type="number" min="0" max="15" inputmode="numeric"></label>
         <label class="chk"><input id="fut" type="checkbox"> Show future lines and stations</label>
-        <label class="chk"><input id="awake" type="checkbox"> Keep screen awake <span id="awakeNote" class="anote"></span></label>
-        <label class="chk"><input id="autoLoc" type="checkbox"> Pick home or work station by my location (optional) <span id="locNote" class="anote"></span></label>
+        <label class="chk"><input id="awake" type="checkbox"><span class="ctext">Keep screen awake</span><span id="awakeNote" class="anote"></span></label>
+        <label class="chk"><input id="autoLoc" type="checkbox"><span class="ctext">Pick home or work station by my location (optional)</span><span id="locNote" class="anote"></span></label>
         <p class="unote">Commute opens to whichever of home or work is closer and shows your next train on the platform. Where to starts from the station nearest you. Your location never leaves this device.</p>
         <label id="testRow" hidden>Test: pretend I'm at<select id="fakeAt"></select></label>
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
@@ -947,6 +949,9 @@ function fit(){
   if(Math.abs(z-zoomNow)>.01){zoomNow=z;BOARD.style.zoom=z}
 }
 addEventListener('resize',fit);fit();
+{const more=l=>l.classList.toggle('more',l.scrollHeight-l.scrollTop-l.clientHeight>4);
+ for(const l of document.querySelectorAll('.alist')){l.addEventListener('scroll',()=>more(l),{passive:true});new ResizeObserver(()=>more(l)).observe(l)}
+ new MutationObserver(()=>document.querySelectorAll('.alist').forEach(more)).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})}
 visualViewport?.addEventListener('resize',fit);addEventListener('pageshow',fit);setTimeout(fit,400);setTimeout(fit,1500); // the app's web view can settle its size after first layout
 new ResizeObserver(fit).observe(BOARD);
 }
