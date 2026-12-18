@@ -10,24 +10,26 @@ A live departure board for the Sound Transit Link light rail, styled like an LED
 
 - **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted so the soonest train is on top. When the next train is an hour or more away (overnight, before the first train), the board shows its scheduled time instead, like `5:04 AM`, and the leave-by panel says when to leave.
 - **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter), and it tells you when to head out (LEAVE IN # MIN) or says GO NOW. It also builds in spare minutes at the station (2 by default, adjustable in Settings), so you're not sprinting to catch the train only to see it leave as you get there.
-- **Two tabs: Commute and Where to.** The board remembers which one you were on.
+- **Two tabs: Commute** and **Where to**. The board remembers which one you were on.
   - **Commute**
      -  The leave-by countdown between your home and work stations. With the location setting on, it opens to whichever of the two is closer, and once you're standing on that platform (a 📍 YOU'RE HERE tag shows up) it switches from LEAVE IN to NEXT TRAIN IN # MIN. If you're standing at some other station, Commute shows that one instead, and Home and Work mean "get me there from here": tap one for the next train (and any transfer) to that station. Tap it again to clear.
   - **Where to**
-     - This mode is meant for any other trip. Pick a **From** and **To** station and the board works out the route: which line and direction, the soonest train if both lines go there, or where to transfer. It shows the next trains rather than a leave-by time. With location on, From starts at the station nearest you (📍), and you can change it any time. You can also tap a departure row to just follow that train, or tap a station on the map to make it your destination (it gets an orange ring; tap it again to clear).
+     - This mode is meant for any other trip. Pick a **From** and **To** station and the app works out the route: which line and direction, the soonest train if both lines go there, or where to transfer. It shows the next trains rather than a leave-by time. With location on, From starts at the station nearest you (📍), and you can change it any time. You can also tap a departure row to just follow that train, or tap a station on the map to make it your destination (it gets an orange ring; tap it again to clear).
 - **Station maps.** Tap the station name on the departure board (it has a small map icon) to open that station's interactive layout from GoodMaps, the indoor wayfinding app Sound Transit uses, with floors, entrances, elevators and platforms. There's a **Full screen** button for a bigger view (with **Exit full screen** to get back), and a link to open it in GoodMaps directly.
 - **Live train map** of the 1 and 2 Lines. Each line has two lanes, one per direction, and trains keep right like the real thing. A steady dot means a train is stopped at a station and a blinking dot with an arrow means it's moving.
 - **Service alerts** for the whole 1 and 2 Lines, no matter which station you're looking at. The Alerts button shows an amber count when something affects travel (delays, single tracking, closures). Minor notices like escalator outages are listed separately and don't count toward the badge.
-- **Future lines** (3 Line, 4 Line, Everett, Tacoma Dome, Ballard, West Seattle, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
+- **Future lines** (3 Line, 4 Line, Everett Extension, Tacoma Dome Extension, Ballard Extension, West Seattle Extension, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
 - **LED font** for the clock, station name and departures, drawn on a real 5x7 dot grid. The clock colon blinks.
-- **Official Sound Transit line colors** and bullet style.
-- **Fits the screen** on a Mac, iPad or big monitor. Phones get a stacked layout: the departures and leave-by time fit on screen, and the map sits below at full width (scroll down), with a **Full screen** button to open it on its own.
+- **Official Sound Transit line colors** and bullet style as specified in their [Brand Guidelines](https://www.soundtransit.org/get-to-know-us/our-brand/colors).
+- **Fits the screen** on a Mac, iPad or big monitor. Phones instead get a stacked layout, where the departures and leave-by time fit on screen, and the map sits below at full width (scroll down), with a **Full screen** button to open it on its own.
 
 ## Setup
 
-1. Open the live link above. Tap **Share > Add to Home Screen** (iPhone/iPad) to get it as a full-screen app.
-2. Tap the **gear** button to open Settings and paste your OneBusAway API key. It works with the public `TEST` key, but that one is shared by everyone and gets rate limited a lot. You can request a free personal key from Sound Transit by emailing oba_api_key@soundtransit.org, include your name, and acknowledge that you've read and agreed to the [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
-3. The first time you open it, a setup card asks for your home and work stations and how long it takes you to get to the station. Nothing is preset, so no one else's commute is built into the page. You can change all of this later in Settings.
+1. Open the live link above. For iPhone/iPad, Tap **Share > Add to Home Screen** (to get it as a full-screen app. For Android (Google Chrome), Tap More <img width="16" height="16" alt="More" src="https://github.com/user-attachments/assets/6e1cea2c-4ef7-44e7-89c5-45c84245e77b" /> > Install and create shortcut <img width="16" height="16" alt="Install and create shortcut" src="https://github.com/user-attachments/assets/7cd46ab3-5bee-4969-b272-f43841977007" /> > Create shortcut.
+
+
+2. If you already have a OneBusAway API key, tap the **gear** button to open Settings and paste it in the API Key box. It also works with the public `TEST` key, but that one is shared by everyone and gets rate limited a lot. You can request a free personal OneBusAway API key from Sound Transit by emailing oba_api_key@soundtransit.org, include your name, and acknowledge that you've read and agreed to the [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
+3. The first time you open the app, a setup card asks for your home and work stations and how long it takes you to get to the station. Nothing is preset, so no one else's commute is built into the page. You can change all of this later in Settings.
 
 Your key and settings are saved in your own browser only. They are never part of this repo, so it's safe for the code to be public. You will need to paste the key and adjust any other settings once on each device or browser you use.
 
@@ -44,13 +46,13 @@ Your key and settings are saved in your own browser only. They are never part of
 | Clock | 12-hour or 24-hour |
 | OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
 
-At the bottom of Settings, **Run setup again** reopens the setup card with your current choices, and **Reset everything** clears all saved settings on that device (API key included) and starts over like a new visitor. Reset needs a second tap to confirm.
+At the bottom of Settings, **Run setup again** reopens the setup card with your current choices, and **Reset everything** clears all saved settings on that device (API key included) and starts over like a new visitor. As such, reset needs a second tap to confirm.
 
-You can also tap any station on the map to see its departures.
+You can also tap any station on the map to see its next departures.
 
 ## Test mode
 
-Tap the clock five times in a quick burst (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The five taps work from a home-screen web app too, and test mode stays on until you tap the clock five times again. Pick any station and the board acts as if you're already there, so you can try the platform view and the nearest-station start of Where to from anywhere. This doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're simulating, and the pretend station resets when you close the tab or app.
+Tap the clock five times in quick succession (no more than about half a second between taps) (or add `?test` to the end of the address) to get a hidden **Test: pretend I'm at** picker in Settings. The five taps work from a home-screen web app too, and test mode stays on until you tap the clock five times again. Pick any station and the board acts as if you're already there, so you can try the platform view and the nearest-station start of Where to from anywhere. This doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're simulating, and the pretend station resets when you close the tab or app.
 
 ## iPhone app
 
@@ -58,7 +60,7 @@ There's a small iOS app in [`ios/`](ios/) that shows the board full screen, keep
 
 ## Privacy
 
-There's no account, no analytics, no tracking, and no server of my own behind this. It's a single web page that runs entirely in your browser.
+There's no account, analytics, tracking, or server of my own behind this. It's a single web page that runs entirely in your browser via GitHub Pages.
 
 ### Your settings
 
