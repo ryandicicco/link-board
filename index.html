@@ -710,7 +710,7 @@ let manualAt=0;const HOLD=20*60000,AT_KM=0.2; // a Home/Work tap wins for 20 min
 const locNote=t=>{$('locNote').textContent=t?`(${t})`:''};
 const km=(a,b)=>Math.hypot((a[0]-b[0])*111.2,(a[1]-b[1])*111.2*Math.cos(a[0]*Math.PI/180));
 function locPick(){
-  if(!S.autoLoc){locNote('');return}
+  if(!S.autoLoc){locNote('');if(atSt){atSt=null;pick=null;dest=null;render()}return}
   if(!S.home||!S.work){locNote('set Home and Work first');return}
   if(!navigator.geolocation||!isSecureContext){locNote(location.protocol==='file:'?'works on the web link, not a local file':'not supported here');return}
   navigator.geolocation.getCurrentPosition(p=>{
@@ -723,7 +723,9 @@ function locPick(){
     const st=atSt||(dh<=dw?S.home:S.work);
     locNote(atSt?`at ${SHORT[atSt]||atSt}`:`nearest: ${SHORT[st]||st}`);
     if(st!==S.view&&Date.now()-manualAt>HOLD&&$('setup').hidden!==false)setView(st);else render();
-  },e=>locNote(e.code===1?'location is blocked for this site in your browser settings':'couldn\'t get your location'),{enableHighAccuracy:true,maximumAge:30000,timeout:15000});
+  },e=>{locNote(e.code===1?'location is blocked for this site in your browser settings':'couldn\'t get your location');
+    if(atSt){atSt=null;pick=null;dest=null;render()}}, // no location, so no at-the-station mode or Where to?
+  {enableHighAccuracy:true,maximumAge:30000,timeout:15000});
 }
 $('autoLoc').checked=!!S.autoLoc;
 $('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();if(S.autoLoc)manualAt=0;else{atSt=null;pick=null;render()}locPick()};

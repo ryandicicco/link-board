@@ -68,7 +68,7 @@ None of it is uploaded, synced, or sent to me or anyone else. That's also why ea
 2. Measures the distance from you to the stations, using the station coordinates already built into the page.
 3. If you're within about 200 m of a station, it shows that one in at-the-station mode. Otherwise it shows whichever of your home and work stations is closer.
 
-That's it. Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking.
+That's it. Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking, and the at-the-station panel and Where to? hide until you turn it back on. Everything else works the same without it.
 
 ### What the page connects to
 
