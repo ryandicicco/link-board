@@ -42,7 +42,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .deps .st.maplink{cursor:pointer}.deps .st.maplink:hover svg:not(.pin):not(.mapico){filter:brightness(1.25)}.deps .st.maplink:focus-visible{outline:2px solid var(--amber);outline-offset:4px;border-radius:4px}
 .mapico{width:.62em;height:.62em;margin-left:.35em;vertical-align:.05em;color:#7f93a8}
 .alertcard.stmapcard{max-width:760px;width:min(760px,94vw)!important}
-.stmaphead{display:flex;align-items:center;justify-content:space-between;gap:10px}.stmaphead h2{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stmaphead{display:flex;align-items:center;justify-content:space-between;gap:10px}.stmaphead h2{margin:0;min-width:0;text-wrap:balance;line-height:1.15}.stmaphead button{flex:none} /* long station names wrap instead of getting cut off */
+@media(max-width:600px){.stmaphead h2{font-size:22px}.stmaphead button{width:46px;height:46px;padding:0;justify-content:center}.stmaphead button .ico{margin:0}.stmaphead button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* icon only on phones; the label is still read by VoiceOver */}
 #stmapFull{display:inline-flex;align-items:center;gap:6px;flex:none;padding:0 12px;min-height:40px}#stmapFull .ico{width:17px;height:17px;margin:0}
 /* full screen: the pop-up covers the whole screen; only the title bar and the map stay */
 #stmap.full{padding:0!important}
@@ -822,7 +823,7 @@ $('alertsClose').onclick=()=>closePop('alerts');
 /* Popups: Alerts and Settings close on Done/Close, a tap outside, or Esc. The first-run setup card does not. */
 const closePop=id=>{if($(id).hidden)return;$(id).hidden=true;if(id==='stmap'){setStFull(false);$('stmapFrame').src='about:blank';$('stName').focus();return}$(id==='alerts'?'bAlerts':'bSettings').focus()};
 function openStMap(){const st=S.view,gm=GOODMAPS[st];if(!gm&&!ORDER1.includes(st)&&!ORDER2.includes(st))return;
-  $('stmapTitle').textContent=`${SHORT[st]||st} station map`;
+  $('stmapTitle').textContent=`${st} station map`;
   $('stmapFrame').hidden=$('stmapNote').hidden=$('stmapFull').hidden=!gm;$('stmapNone').hidden=!!gm; // no web link yet: point to the app instead
   if(gm){const url=GM_HOST+gm+(gm.includes('?')?'&theme=light':'');$('stmapFrame').title=`${SHORT[st]||st} station layout map`;$('stmapFrame').src=url;$('stmapOpen').href=url}
   $('stmap').hidden=false;$('stmapClose').focus()}
