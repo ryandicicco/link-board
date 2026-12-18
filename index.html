@@ -52,6 +52,9 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .leave b{font-size:1.5em;display:block;color:#ffd38a;margin-bottom:.25em}
 @media(max-width:600px){.leave{font-size:16px}.leave b{font-size:1.4em}}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
+#clock{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#f1dcbd;color:#2a1a0e;border:2px solid #6b4423;font:700 14px Overpass,sans-serif;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 .locwarn{color:var(--amber);white-space:nowrap}.warn{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .destbar{display:flex;align-items:center;gap:10px;font-weight:700;color:#3b2413}.destbar label{white-space:nowrap}
@@ -265,7 +268,8 @@ const $=id=>document.getElementById(id);
 const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,mode:'walk',h12:false,key:'TEST',view:'Westlake'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
 /* Hidden test mode: add ?test to the address to get a "pretend I'm at" station picker in Settings. Kept per tab. */
-const TEST=new URLSearchParams(location.search).has('test');let fakeAt=TEST?sessionStorage.getItem('lbFakeAt')||'':'';
+let TEST=new URLSearchParams(location.search).has('test');try{if(localStorage.getItem('lbTest')==='1')TEST=true}catch(e){} // also turned on by tapping the clock 5 times
+let fakeAt=TEST?sessionStorage.getItem('lbFakeAt')||'':'';
 let atSt=null,pick=null,dest=null,locBad=false; // locBad: the last location check failed
 const WARN='<svg class="warn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.5h.01"/></svg>'; // dest: where you said you're going from here, as {st,to}
  // atSt: station you're physically at (location setting); pick: the row you tapped there, as 'line|head'
@@ -741,8 +745,18 @@ function onPos(p){
     if(st!==S.view&&Date.now()-manualAt>HOLD&&$('setup').hidden!==false)setView(st);else render();
 }
 $('autoLoc').checked=!!S.autoLoc;
-if(TEST){$('testRow').hidden=false;$('fakeAt').innerHTML='<option value="">Real location</option>'+stationOpts.replace('<option value="" disabled>Choose a station</option>','');$('fakeAt').value=fakeAt;
+function setTest(on){
+  TEST=on;$('testRow').hidden=!on;
+  if(on){$('fakeAt').innerHTML='<option value="">Real location</option>'+stationOpts.replace('<option value="" disabled>Choose a station</option>','');$('fakeAt').value=fakeAt;
   $('fakeAt').onchange=e=>{fakeAt=e.target.value;sessionStorage.setItem('lbFakeAt',fakeAt);manualAt=0;atSt=null;pick=null;dest=null;locNote('');locPick();if(!fakeAt)render()}}
+  else if(fakeAt){fakeAt='';sessionStorage.removeItem('lbFakeAt');atSt=null;pick=null;dest=null;locNote('');locPick();render()}
+}
+setTest(TEST);
+// Hidden switch: tap the clock 5 times within 3 seconds to turn test mode on or off (sticks until you do it again).
+{let taps=[];$('clock').addEventListener('click',()=>{const t=Date.now();taps=[...taps.filter(x=>t-x<3000),t];
+  if(taps.length>=5){taps=[];const on=!TEST;try{on?localStorage.setItem('lbTest','1'):localStorage.removeItem('lbTest')}catch(e){}setTest(on);toast(on?'Test mode on. Pick a station in Settings.':'Test mode off')}})}
+function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.appendChild(t)}
+  t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
 $('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();if(S.autoLoc)manualAt=0;else{atSt=null;pick=null;render()}locPick()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)locPick()});
 let locTick=0;setInterval(()=>{locTick++;if(!document.hidden&&(atSt||locTick%3===0))locPick()},60000); // every minute while at a station, otherwise every 3
