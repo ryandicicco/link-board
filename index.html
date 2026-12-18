@@ -50,6 +50,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
 .leave b{font-size:1.5em;display:block;color:#ffd38a;margin-bottom:.25em}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
+.locwarn{color:var(--amber);white-space:nowrap}.warn{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 .destbar{display:flex;align-items:center;gap:10px;font-weight:700;color:#3b2413}.destbar[hidden]{display:none}.destbar select{flex:1;min-width:0}
 .btns>button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
@@ -258,7 +259,8 @@ const $=id=>document.getElementById(id);
 /* ---------- settings ---------- */
 const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,mode:'walk',h12:false,key:'TEST',view:'Westlake'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
-let atSt=null,pick=null,dest=null; // dest: where you said you're going from here, as {st,to}
+let atSt=null,pick=null,dest=null,locBad=false; // locBad: the last location check failed
+const WARN='<svg class="warn" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.5h.01"/></svg>'; // dest: where you said you're going from here, as {st,to}
  // atSt: station you're physically at (location setting); pick: the row you tapped there, as 'line|head'
 const atHere=()=>!!atSt&&atSt===S.view;
 const save=()=>{try{localStorage.setItem('linkboard',JSON.stringify(S))}catch(e){}};
@@ -527,7 +529,7 @@ function render(){
       const ms=g.map(x=>`<span class="${x.live?'':'sched'}">${ledText(x.m<=0?'Now':x.m)}</span>`).join(ledText(',')+' ');
       return `<div class="row l${line}${isMine?' mine':''}${atHere()?' pickable':''}" data-k="${esc(k)}"${atHere()?` role="button" tabindex="0" aria-pressed="${!!isMine}"`:''}><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m">${ms}</span></div>`;
     }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
-  $('status').textContent=err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…';
+  $('status').innerHTML=esc(err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…')+(S.autoLoc&&locBad?` · <span class="locwarn">${WARN}Location unknown</span>`:'');
   {const bar=$('destBar'),sel=$('dest');bar.hidden=!atHere();
    if(atHere()&&bar.dataset.st!==st){bar.dataset.st=st;sel.innerHTML=stationOpts.replace('<option value="" disabled>Choose a station</option>','<option value="">Pick a train above, or choose a station</option>').replace(`<option>${esc(st)}</option>`,`<option disabled>${esc(st)} (you're here)</option>`)}
    if(document.activeElement!==sel)sel.value=dest&&dest.st===st?dest.to:''}
@@ -707,10 +709,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 /* Pick Home or Work by location (opt-in). Shows whichever of your two stations you're closer to.
    The location is only compared with the two station coordinates on this device; it's never sent anywhere. */
 let manualAt=0;const HOLD=20*60000,AT_KM=0.2; // a Home/Work tap wins for 20 minutes; within 200 m counts as being at a station
-const locNote=t=>{$('locNote').textContent=t?`(${t})`:''};
+const locNote=(t,bad)=>{$('locNote').innerHTML=t?(bad?`<span class="locwarn">${WARN}${esc(t)}</span>`:`(${esc(t)})`):''};
 const km=(a,b)=>Math.hypot((a[0]-b[0])*111.2,(a[1]-b[1])*111.2*Math.cos(a[0]*Math.PI/180));
 function locPick(){
-  if(!S.autoLoc){locNote('');if(atSt){atSt=null;pick=null;dest=null;render()}return}
+  if(!S.autoLoc){locNote('');locBad=false;if(atSt){atSt=null;pick=null;dest=null;render()}return}
   if(!S.home||!S.work){locNote('set Home and Work first');return}
   if(!navigator.geolocation||!isSecureContext){locNote(location.protocol==='file:'?'works on the web link, not a local file':'not supported here');return}
   navigator.geolocation.getCurrentPosition(p=>{
@@ -719,12 +721,12 @@ function locPick(){
     // Standing at a station? Within AT_KM of its center, with a fix sharp enough to trust.
     let near=null,nd=1e9;for(const n of new Set(Object.values(STOPS)))if(GEO[n]){const d=km(me,GEO[n]);if(d<nd){nd=d;near=n}}
     const here=nd<=AT_KM&&(p.coords.accuracy||999)<=300?near:null;
-    if(here!==atSt){atSt=here;pick=null;dest=null}
+    locBad=false;if(here!==atSt){atSt=here;pick=null;dest=null}
     const st=atSt||(dh<=dw?S.home:S.work);
     locNote(atSt?`at ${SHORT[atSt]||atSt}`:`nearest: ${SHORT[st]||st}`);
     if(st!==S.view&&Date.now()-manualAt>HOLD&&$('setup').hidden!==false)setView(st);else render();
-  },e=>{locNote(e.code===1?'location is blocked for this site in your browser settings':'couldn\'t get your location');
-    if(atSt){atSt=null;pick=null;dest=null;render()}}, // no location, so no at-the-station mode or Where to?
+  },e=>{locBad=true;locNote(e.code===1?'Location blocked in browser settings':'Location unknown',true);
+    atSt=null;pick=null;dest=null;render()}, // no location, so no at-the-station mode or Where to?
   {enableHighAccuracy:true,maximumAge:30000,timeout:15000});
 }
 $('autoLoc').checked=!!S.autoLoc;
