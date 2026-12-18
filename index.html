@@ -73,7 +73,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .seg button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .seg .ico{width:18px;height:18px;margin:0;transform:translateY(-1.25px)} /* optical centering against the label */
 .fromto{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;font-weight:700;color:#3b2413;width:100%}
-.fromto select{width:100%;min-width:0}.torow{display:flex;gap:8px;min-width:0}.torow select{flex:1}
+.fromto select{width:100%;min-width:0}.torow{display:flex;gap:8px;min-width:0;align-items:center}.torow .clearbtn{height:44px;box-sizing:border-box}.torow select{flex:1}
 @media(max-width:600px){ /* phones: header on one line, From and To side by side, slimmer tabs */
   .side>.led:has(#clock){display:flex;align-items:center;gap:12px}.side>.led .top{flex:1;font-size:22px}
   #clock{margin-top:0;font-size:22px}
@@ -82,7 +82,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
   .fromto label{font-size:11px;letter-spacing:.04em;text-transform:uppercase;opacity:.8}
   .fromto label[for=wFrom]{grid-column:1;grid-row:1}#wFrom{grid-column:1;grid-row:2}
   .fromto label[for=wTo]{grid-column:2;grid-row:1}.torow{grid-column:2;grid-row:2}
-  .clearbtn .clr{display:none}.clearbtn{width:44px;justify-content:center;padding:0}
+  .clearbtn .clr{display:none}.clearbtn{width:38px;justify-content:center;padding:0}
+  .fromto select{font-size:14px;padding:0 26px 0 10px;background-position:right 8px center;background-size:14px}
 }
 .clearbtn{display:inline-flex;align-items:center;gap:5px;flex:none}.clearbtn[hidden]{display:none}.clearbtn .ico{width:15px;height:15px;margin:0}
 .btns>button{flex:1 1 0;min-width:0;white-space:nowrap;padding-left:8px;padding-right:8px}
@@ -101,6 +102,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 button,select,input{font:700 15px Overpass,sans-serif;min-height:44px;border-radius:8px;border:2px solid #6b4524;background:#f1dcbd;color:var(--ink);padding:0 14px;cursor:pointer}
 input{width:100%;cursor:text}
 button[aria-pressed=true]{background:#3b2413;color:#f6e6cc}
+/* dropdowns drawn by the page, not the OS, so iOS Safari can't size them differently from the buttons */
+select{-webkit-appearance:none;appearance:none;height:44px;box-sizing:border-box;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b2413' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
 details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
