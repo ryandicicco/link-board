@@ -589,7 +589,10 @@ async function loadTrains(){
       // The feed mixes lines: asking for 1 Line trips also returns 2 Line trips on the shared track (and the reverse),
       // so label each train by its own trip's route, not by which list it came from.
       const line=ROUTES[route[t.tripId]];if(!line)continue;
-      all.push({line,head:heads[t.tripId],a:STOPS[s.closestStop],b:STOPS[s.nextStop],pos:s.position,live:s.predicted})}
+      // Where to draw it: the train's own last GPS fix when it's recent. The feed's "position" is projected forward from the
+      // schedule and can run a few hundred metres ahead (it showed a train past East Main while it sat at the platform).
+      const gps=s.lastKnownLocation,fresh=gps&&gps.lat!=null&&s.lastLocationUpdateTime&&(d.currentTime||Date.now())-s.lastLocationUpdateTime<120000;
+      all.push({line,head:heads[t.tripId],a:STOPS[s.closestStop],b:STOPS[s.nextStop],pos:fresh?gps:s.position,live:s.predicted})}
   }
   trains=all;
 }
