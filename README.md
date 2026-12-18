@@ -44,7 +44,19 @@ You can also tap any station on the map to see its departures.
 
 ## Privacy
 
-There's no account, no tracking, and no server of my own behind this. It's a single web page, and everything you set (stations, travel times, API key, all of it) is saved in your browser's local storage on your device.
+There's no account, no analytics, no tracking, and no server of my own behind this. It's a single web page that runs entirely in your browser.
+
+### Your settings
+
+Everything you set is saved only in your browser's local storage on that device:
+
+- Home and work stations
+- Walk and scooter times, spare time
+- Walking or Scooter mode, clock format, and the on/off toggles
+- Your OneBusAway API key
+- Which station you last had open
+
+None of it is uploaded, synced, or sent to me or anyone else. That's also why each device (phone, iPad, laptop) keeps its own settings. Your API key is only ever sent to OneBusAway, since that's what it's for. To wipe everything, use **Reset everything** in Settings, or clear the site's data in your browser.
 
 ### Location (optional)
 
