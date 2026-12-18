@@ -2,7 +2,7 @@
 
 # Link Board
 
-A live departure board for Seattle's Link light rail, styled like an LED station sign on a wood map. I made it so I can glance at it before heading out to work and know exactly when to leave.
+A live departure board for Seattle's Link light rail, styled like an LED station sign on a wood map. I originally made it so I could glance at it before heading out to work and know exactly when to leave, but it has since grown to include more QOL features.
 
 **Live:** https://ryandicicco.github.io/link-board/
 
