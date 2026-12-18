@@ -63,7 +63,7 @@ That's it. Your location is never sent anywhere, never saved, and never put in a
 - **Adobe Fonts** (`use.typekit.net`) and **Google Fonts** (`fonts.googleapis.com`) to load the fonts.
 - **GitHub Pages** hosts the page itself.
 
-Like any website, those services can see your IP address when your browser connects to them, but none of them get your location or your stations.
+Like any website, those services can see your IP address when your browser connects to them. OneBusAway also sees which station you're looking up (the same as any transit app), but it isn't told which ones are your home and work, and none of these services get your location.
 
 ## Editing the map
 
