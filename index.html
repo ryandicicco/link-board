@@ -403,7 +403,7 @@ function drawMap(){
   let s=`<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
   // lake + island
   // Lake Washington + Mercer Island: ST Water Blue / Parks Green deepened toward Wave Teal so they hold their own against the wood
-  s+=`<rect x="${TX+90}" y="${yI-ROW*4.1}" width="72" height="${ROW*10}" rx="16" fill="#7DB9D2" stroke="#007297" stroke-opacity=".55" stroke-width="1"/>`;
+  s+=`<rect x="${TX+90}" y="${yI-ROW*4.1}" width="72" height="${ROW*11.6}" rx="16" fill="#7DB9D2" stroke="#007297" stroke-opacity=".55" stroke-width="1"/>`;
   s+=`<rect x="${TX+116}" y="${yI-ROW*1.9}" width="20" height="${ROW*4.7}" rx="9" fill="#A3C97F" stroke="#5c7f3f" stroke-opacity=".55" stroke-width=".8"/>`;
   s+=`<text class="area" x="${TX-16}" y="${Y['Mountlake Terrace']+4}" text-anchor="end">Seattle</text>`;
   s+=`${S.future?`<text class="area" x="${SBX-16}" y="${yI-88}" text-anchor="end">Bellevue</text>`:`<text class="area" x="${SBX+17}" y="${yI+ROW*2.2}">Bellevue</text>`}`;
