@@ -80,7 +80,7 @@ None of it is uploaded, synced, or sent to me or anyone else. That's also why ea
 
 1. Asks your browser for your location when you open the app, when you come back to it, and every few minutes while it's open (every minute while you're at a station). It asks for a precise fix, since it needs to tell whether you're actually standing at a station or just nearby.
 2. Measures the distance from you to the stations, using the station coordinates already built into the page.
-3. In Commute mode, it shows whichever of your home and work stations is closer, and if you're within about 200 m of it, switches to your next train. In Where to, it uses the nearest station as your starting point.
+3. In Commute mode, it shows whichever of your home and work stations is closer, and if you're within about 250 m of it, switches to your next train. In Where to, it uses the nearest station as your starting point.
 
 Your location is never sent anywhere, never saved, and never put in any request. It only exists in the page's memory long enough to do that comparison. You can check this yourself: search `index.html` for `getCurrentPosition` and you'll see the coordinates only go into a distance calculation. If you turn it off or block location for the site, it stops asking, and the app just won't guess your station for you until you turn it back on. Everything else works the same without it.
 
