@@ -174,7 +174,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
         <label>Spare time at station (min)<input id="buf" type="number" min="0" max="15" inputmode="numeric"></label>
         <label class="chk"><input id="fut" type="checkbox"> Show future lines and stations</label>
         <label class="chk"><input id="awake" type="checkbox"> Keep screen awake <span id="awakeNote" class="anote"></span></label>
-        <label class="chk"><input id="autoLoc" type="checkbox"> Pick Home or Work by my location <span id="locNote" class="anote"></span></label>
+        <label class="chk"><input id="autoLoc" type="checkbox"> Pick home or work station by my location <span id="locNote" class="anote"></span></label>
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
         <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
       </div>
@@ -201,7 +201,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
     <label>Work station<select id="uWork" required></select></label>
     <label>Getting to your home station<select id="uMode"><option value="walk">Walking</option><option value="scooter">Scooter</option></select></label>
     <label>Minutes to get there<input id="uMin" type="number" min="0" max="60" value="8" inputmode="numeric"></label>
-    <label class="chk wide"><input id="uLoc" type="checkbox"> Pick Home or Work by my location (optional)</label>
+    <label class="chk wide"><input id="uLoc" type="checkbox"> Pick home or work station by my location (optional)</label>
     <p class="wide unote">Shows whichever station you're closer to. Your location stays on this device and is never sent anywhere.</p>
     <label class="wide">OneBusAway API key (optional)<input id="uKey" type="text" autocomplete="off" spellcheck="false" placeholder="Leave blank to use the shared TEST key"></label>
     <p class="err" id="uErr"></p>

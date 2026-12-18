@@ -34,7 +34,7 @@ Your key and settings are saved in your own browser only. They are never part of
 | Spare time at station | Extra minutes the leave-by time keeps in hand once you get to the station (2 by default, 0 to 15) |
 | Show future lines and stations | Shows planned stations and lines on the map. Off by default |
 | Keep screen awake | Stops the screen from dimming or sleeping while the board is open. Works on the live link (not a local file) in Chrome and Safari, including Add to Home Screen on iPad |
-| Pick Home or Work by my location | Off by default. When on, the board shows whichever of your two stations you're closer to each time you open it. Your location is only compared to the two stations on your device and is never sent anywhere. See [Privacy](#privacy). Tapping Home or Work yourself overrides it for 20 minutes |
+| Pick home or work station by my location | Off by default. When on, the board shows whichever of your two stations you're closer to each time you open it. Your location is only compared to the two stations on your device and is never sent anywhere. See [Privacy](#privacy). Tapping Home or Work yourself overrides it for 20 minutes |
 | Clock | 12-hour or 24-hour |
 | OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
 
@@ -60,7 +60,7 @@ None of it is uploaded, synced, or sent to me or anyone else. That's also why ea
 
 ### Location (optional)
 
-"Pick Home or Work by my location" is off unless you turn it on, and your browser only asks for location permission once you do. Here's all it does with it:
+"Pick home or work station by my location" is off unless you turn it on, and your browser only asks for location permission once you do. Here's all it does with it:
 
 1. Asks your browser for a rough location (not precise GPS) when you open the board, when you come back to it, and every few minutes while it's open.
 2. Measures the distance from you to your home station and to your work station, using the station coordinates already built into the page.
