@@ -65,6 +65,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(
 #stmap.full .note,#stmap.full #stmapClose{display:none}.stmapcard .note a{color:var(--link);font-weight:700}#stmapFrame{width:100%;height:min(62vh,620px);min-height:280px;border:0;border-radius:10px;background:#eee;flex:1 1 auto}
 .deps .st{color:var(--tst);font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
 .st .stn{min-width:0;overflow:hidden;white-space:nowrap}
+.st .brk{display:none}#stName.hb{flex-wrap:wrap}#stName.hb .brk{display:block;flex-basis:100%;height:0}#stName.hb .here{margin:4px 0 2px}#stName.hb .here .long{display:inline}
 .here{display:inline-flex;align-items:center;gap:3px;margin-left:.5em;padding:3px 7px 2px 5px;border-radius:999px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font:700 11px/1 Overpass,sans-serif;letter-spacing:.05em;vertical-align:middle;flex:none}.here .pin{width:12px;height:12px}
 @media(max-width:600px){.here .long{display:none}} /* phones: just "HERE" */
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:clamp(22px,3vw,30px);padding:5px 0;border-top:1px dashed #1a2230}
@@ -648,6 +649,8 @@ function ledWord(w,colonOff){
   }
   return x?`<svg class="lw" viewBox="-.08 -.08 ${(x-2+S+.16).toFixed(2)} 8" aria-hidden="true">${o}</svg>`:'';
 }
+/* Station header names: fuller than the short names used in the train rows, which have less room */
+const HEADNAME={"Int'l Dist/Chinatown":"Int'l Dist/Chinatown","Shoreline North/185th":"Shoreline N / 185th","Shoreline South/148th":"Shoreline S / 148th"};
 function ledText(str,colonOff){return String(str).split(' ').map(w=>ledWord(w,colonOff)).join(' ')}
 const mins=t=>Math.floor((t-Date.now())/60000);
 /* Trains an hour or more away (overnight, before the first train) show the scheduled clock time instead of minutes. */
@@ -661,9 +664,11 @@ function render(){
    const hh=S.h12?String(h%12||12):String(h).padStart(2,'0'),ap=S.h12?(h<12?' AM':' PM'):'';
    $('clock').innerHTML=ledText(hh+':'+m+ap,now.getSeconds()%2===1);
    $('clock').setAttribute('aria-label',`${hh}:${m}${ap}`);}
-  const st=S.view;{const n=$('stName'),gm=GOODMAPS[st]||(ORDER1.includes(st)||ORDER2.includes(st));n.innerHTML='<span class="stn">'+ledText((SHORT[st]||st).toUpperCase())+'</span>'+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="long">YOU'RE </span>HERE</span>`:'')
+  const st=S.view;{const n=$('stName'),gm=GOODMAPS[st]||(ORDER1.includes(st)||ORDER2.includes(st));n.innerHTML='<span class="stn">'+ledText((HEADNAME[st]||SHORT[st]||st).toUpperCase())+'</span>'+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="brk"></span><span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="long">YOU'RE </span>HERE</span>`:'')
 ;
-    {n.style.fontSize='';const t=n.querySelector('.stn');let f=parseFloat(getComputedStyle(n).fontSize);while(t.scrollWidth>t.clientWidth+1&&f>15){f-=1;n.style.fontSize=f+'px'}} // long names shrink to fit beside the line bullets
+    {n.style.fontSize='';n.classList.remove('hb');const t=n.querySelector('.stn'),base=parseFloat(getComputedStyle(n).fontSize);
+     const fit=()=>{let f=base;while(t.scrollWidth>t.clientWidth+1&&f>15){f-=1;n.style.fontSize=f+'px'}return f};
+     if(fit()<base&&n.querySelector('.here')){n.style.fontSize='';n.classList.add('hb');fit()}} // long names shrink to fit; if the YOU'RE HERE tag is what squeezes them, it drops to its own line under the name instead
    n.setAttribute('aria-label',(SHORT[st]||st)+(atHere()?", you're here":'')+(gm?'. Open station map':''));n.classList.toggle('maplink',!!gm);gm?(n.setAttribute('role','button'),n.tabIndex=0,n.title='Station map'):(n.removeAttribute('role'),n.removeAttribute('tabindex'),n.title='')}
   const mine=tripFor(st);
   const groups={};
