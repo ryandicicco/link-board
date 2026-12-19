@@ -15,17 +15,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500&family=Doto:wght@800;900&family=Overpass:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--wood:#d9b98f;--wood2:#c9a274;--ink:#3b2413;--led1:#3DAE2B;--led2:#00A0DF;--amber:#ffb23f;--panel:#07080b}
+:root{--wood:#d9b98f;--wood2:#c9a274;--ink:#3b2413;--led1:#3DAE2B;--led2:#00A0DF;--amber:#ffb23f;--amber2:#ffd38a;--panel:#07080b;
+ --frame:#6b4524;--bg:#2a1d14;--btn:#f1dcbd;--btnink:#3b2413;--strong:#3b2413;--strongink:#f6e6cc;--chan:#2a1a0e;--area:#4a2e18;--plan:#6d5440;--link:#7a3d00;--seg:#2a1a0e;
+ --t1:var(--led1);--t2:var(--led2);--tst:#e9f3ff}
+/* Color options (Settings > Frame, LED text, Highlight). Line bullets and the map's train lights always keep the official line colors. */
+:root[data-frame=maple]{--wood:#ecdcbf;--wood2:#dcc59f;--frame:#8a6a45}
+:root[data-frame=walnut]{--wood:#6f4b31;--wood2:#56381f;--frame:#2c1b0e;--bg:#140d08;--ink:#f6e6cc;--strong:#1b120a;--chan:#160e07;--area:#f0d9b5;--plan:#d6bd98;--link:#ffc27a;--seg:#1b120a}
+:root[data-frame=slate]{--wood:#c3c8ce;--wood2:#a4abb3;--frame:#4a5058;--bg:#16191d;--ink:#1f2328;--btn:#eef0f2;--btnink:#1f2328;--strong:#1f2328;--strongink:#f2f4f6;--chan:#1c2026;--area:#2e343b;--plan:#525a63;--link:#1d4f91;--seg:#2a2f36}
+:root[data-frame=black]{--wood:#2c2c2f;--wood2:#1c1c1e;--frame:#000;--bg:#0b0b0c;--ink:#ececee;--btn:#e4e4e7;--btnink:#18181b;--strong:#ffb23f;--strongink:#18181b;--chan:#0a0a0b;--area:#d4d4d8;--plan:#a1a1aa;--link:#ffc27a;--seg:#3a3a3e}
+:root[data-led=amber]{--t1:#ffb23f;--t2:#ffb23f;--tst:#ffd38a}
+:root[data-led=white]{--t1:#f2f6fa;--t2:#f2f6fa;--tst:#ffffff}
+:root[data-led=red]{--t1:#ff4d3a;--t2:#ff4d3a;--tst:#ff8a7d}
+:root[data-hl=yellow]{--amber:#ffe03a;--amber2:#fff09a}
+:root[data-hl=red]{--amber:#ff5a47;--amber2:#ff9d92}
+:root[data-hl=white]{--amber:#e9eef3;--amber2:#ffffff}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--ink);font:15px/1.4 Overpass,system-ui,sans-serif;display:grid;place-items:center;padding:12px;overflow-x:hidden}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:15px/1.4 Overpass,system-ui,sans-serif;display:grid;place-items:center;padding:12px;overflow-x:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .board{width:min(1100px,100%);border-radius:10px;padding:18px;
  background:repeating-linear-gradient(92deg,rgba(120,70,30,.07) 0 3px,transparent 3px 11px),repeating-linear-gradient(88deg,rgba(255,255,255,.06) 0 1px,transparent 1px 23px),linear-gradient(160deg,var(--wood),var(--wood2));
- box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 6px #6b4524,inset 0 0 0 8px rgba(0,0,0,.25);
+ box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 6px var(--frame),inset 0 0 0 8px rgba(0,0,0,.25);
  display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px}
 @media(max-width:820px){.board{grid-template-columns:minmax(0,1fr)}.mapwrap{order:3}}
 .led{background:var(--panel);border-radius:6px;padding:10px 14px;box-shadow:inset 0 0 0 2px #000,0 1px 0 rgba(255,255,255,.3);
- font-family:Doto,"DotGothic16",monospace;font-weight:900;color:var(--led2);text-shadow:0 0 6px currentColor;
+ font-family:Doto,"DotGothic16",monospace;font-weight:900;color:var(--t2);text-shadow:0 0 6px currentColor;
  background-image:radial-gradient(rgba(255,255,255,.05) 1px,transparent 1.2px);background-size:4px 4px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:clamp(28px,4.4vw,44px);line-height:1}
 .bul{display:inline-block;width:.8em;height:.8em;border-radius:50%;text-shadow:none;margin-left:.12em;vertical-align:-.06em;flex:none}
@@ -34,7 +47,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 @font-face{font-family:'Link Bullet';src:local('AkzidGrtskNext-Med'),local('Akzidenz-Grotesk Next Medium');font-weight:500;font-style:normal}
 :root{--bulf:'akzidenz-grotesk-next-pro','Link Bullet','Akzidenz-Grotesk Next','AkzidenzGroteskNext','Akzidenz Grotesk Next','AkzidenzGroteskNext-Medium','Akzidenz-Grotesk Next Medium','Akzidenz-Grotesk BQ','Akzidenz-Grotesk Pro','AkzidenzGrotesk','Akzidenz Grotesk',Archivo,Helvetica,Arial,sans-serif}
 .b1{background:var(--led1);box-shadow:0 0 10px var(--led1)}.b2{background:var(--led2);box-shadow:0 0 10px var(--led2)}
-#clock{color:var(--led2);text-align:right;margin-top:8px;font-size:clamp(26px,3.6vw,36px)}
+#clock{color:var(--t2);text-align:right;margin-top:8px;font-size:clamp(26px,3.6vw,36px)}
 .led{--u:.1em}#hdr,#clock{--u:.114em}
 .lw{display:inline-block;height:calc(var(--u)*8);width:auto;vertical-align:calc(var(--u)*-1);fill:currentColor;filter:drop-shadow(0 0 3px currentColor);overflow:visible}
 .lw .off{opacity:0}
@@ -49,20 +62,20 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 #stmap.full{padding:0!important}
 #stmap.full .alertcard.stmapcard{width:100vw!important;max-width:none;height:100vh;height:100dvh;max-height:none;border-radius:0;border:0;gap:8px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 #stmap.full #stmapFrame{height:auto;flex:1 1 0;min-height:0}
-#stmap.full .note,#stmap.full #stmapClose{display:none}.stmapcard .note a{color:#7a3d00;font-weight:700}#stmapFrame{width:100%;height:min(62vh,620px);min-height:280px;border:0;border-radius:10px;background:#eee;flex:1 1 auto}
-.deps .st{color:#e9f3ff;font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
+#stmap.full .note,#stmap.full #stmapClose{display:none}.stmapcard .note a{color:var(--link);font-weight:700}#stmapFrame{width:100%;height:min(62vh,620px);min-height:280px;border:0;border-radius:10px;background:#eee;flex:1 1 auto}
+.deps .st{color:var(--tst);font-size:clamp(24px,3.4vw,34px);letter-spacing:.02em;white-space:nowrap;overflow:hidden;display:flex;align-items:center}
 .st .stn{min-width:0;overflow:hidden;white-space:nowrap}
-.here{display:inline-flex;align-items:center;gap:3px;margin-left:.5em;padding:3px 7px 2px 5px;border-radius:999px;background:rgba(255,176,46,.14);color:var(--amber);font:700 11px/1 Overpass,sans-serif;letter-spacing:.05em;vertical-align:middle;flex:none}.here .pin{width:12px;height:12px}
+.here{display:inline-flex;align-items:center;gap:3px;margin-left:.5em;padding:3px 7px 2px 5px;border-radius:999px;background:color-mix(in srgb,var(--amber) 14%,transparent);color:var(--amber);font:700 11px/1 Overpass,sans-serif;letter-spacing:.05em;vertical-align:middle;flex:none}.here .pin{width:12px;height:12px}
 @media(max-width:600px){.here .long{display:none}} /* phones: just "HERE" */
 .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;font-size:clamp(22px,3vw,30px);padding:5px 0;border-top:1px dashed #1a2230}
 .row .d{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .m{text-align:right;white-space:nowrap}
-.row.l1{color:var(--led1)}
+.row.l1{color:var(--t1)}
 .row.mine{box-shadow:inset 4px 0 0 var(--amber);margin-left:-14px;padding-left:14px}
 .row.pickable{cursor:pointer}.row.pickable:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .row .sched{opacity:.55}
 .leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
-.leave b{font-size:1.5em;display:block;color:#ffd38a;margin-bottom:.25em}
+.leave b{font-size:1.5em;display:block;color:var(--amber2);margin-bottom:.25em}
 .leave.long{font-size:clamp(16px,2.1vw,21px)}.leave.long b{font-size:1.86em} /* long directions: smaller body text, same-size heading */
 @media(max-width:600px){.leave{font-size:16px}.leave b{font-size:1.4em}.leave.long{font-size:14.5px}.leave.long b{font-size:1.545em}}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
@@ -79,12 +92,12 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .locwarn{color:var(--amber);white-space:nowrap}.warn{width:12px;height:12px;vertical-align:-1.5px;margin-right:3px}
 .btns{display:flex;flex-wrap:wrap;gap:8px;width:100%}
-.seg{display:flex;width:100%;background:#2a1a0e;border-radius:12px;padding:4px;gap:4px}
+.seg{display:flex;width:100%;background:var(--seg);border-radius:12px;padding:4px;gap:4px}
 .seg button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:transparent;color:#e8d3b0;font:700 15px Overpass,sans-serif;padding:8px 0;border-radius:9px;min-height:40px;box-shadow:none;cursor:pointer}
-.seg button[aria-selected="true"]{background:#f1dcbd;color:#2a1a0e}
+.seg button[aria-selected="true"]{background:var(--btn);color:var(--btnink)}
 .seg button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .seg .ico{width:18px;height:18px;margin:0;transform:translateY(-1.25px)} /* optical centering against the label */
-.fromto{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;font-weight:700;color:#3b2413;width:100%}
+.fromto{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;font-weight:700;color:var(--ink);width:100%}
 .fromto select{width:100%;min-width:0}.torow{display:flex;gap:8px;min-width:0;align-items:center}.torow .clearbtn{height:44px;box-sizing:border-box}.torow select{flex:1}
 @media(max-width:600px){ /* phones: header on one line, From and To side by side, slimmer tabs */
   .side>.led:has(#clock){display:flex;align-items:center;gap:12px}.side>.led .top{flex:1;font-size:22px}
@@ -102,7 +115,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .btns>.iconbtn{flex:0 0 44px;min-width:44px}
 .btns>button:not(.iconbtn){display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:16px;padding-top:2px}
 .btns>button:not(.iconbtn) .ico{width:19px;height:19px;margin:0;flex:none;transform:translateY(-2px)}
-.blabels{display:grid;grid-template-columns:repeat(4,1fr) 44px;column-gap:8px;margin-bottom:-6px;font:700 11px/1 Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#3b2413;opacity:.8}
+.blabels{display:grid;grid-template-columns:repeat(4,1fr) 44px;column-gap:8px;margin-bottom:-6px;font:700 11px/1 Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.8}
 .blabels span{padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bl-from{grid-column:1/3}.bl-how{grid-column:3}
 @media(max-width:600px){.blabels{grid-template-columns:repeat(5,1fr)}}
 .wlbl{display:none}
@@ -111,9 +124,9 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .btns.wide .wlbl{display:inline}.btns.wide>.iconbtn{padding-top:2px}.btns.wide>.iconbtn .ico{width:19px;height:19px;transform:translateY(-1.25px)}
 .btns.wide>#bAlerts .ico{transform:translateY(-1.25px)} /* tall icons look high when bottom-aligned with caps, so sit them a touch lower */
 @media(max-width:600px){.btns{flex-wrap:nowrap}.btns>button,.btns>.iconbtn{flex:1 1 0;min-width:0}.btns:not(.wide) .lbl2{display:none}.btns>button{position:relative}.btns .badge{position:absolute;top:-7px;right:-7px;margin:0}.btns>button:not(.iconbtn) .ico{width:22px;height:22px}}
-button,select,input{font:700 15px Overpass,sans-serif;min-height:44px;border-radius:8px;border:2px solid #6b4524;background:#f1dcbd;color:var(--ink);padding:0 14px;cursor:pointer}
+button,select,input{font:700 15px Overpass,sans-serif;min-height:44px;border-radius:8px;border:2px solid var(--frame);background:var(--btn);color:var(--btnink);padding:0 14px;cursor:pointer}
 input{width:100%;cursor:text}
-button[aria-pressed=true]{background:#3b2413;color:#f6e6cc}
+button[aria-pressed=true]{background:var(--strong);color:var(--strongink)}
 /* dropdowns drawn by the page, not the OS, so iOS Safari can't size them differently from the buttons */
 select{-webkit-appearance:none;appearance:none;height:44px;box-sizing:border-box;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b2413' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:16px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #2b6cff;outline-offset:2px}
@@ -126,14 +139,14 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .set .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
 .setup{position:fixed;inset:0;background:rgba(20,12,6,.72);display:grid;place-items:center;padding:16px;z-index:10}
 .setup[hidden]{display:none}
-.setup .card{width:min(460px,100%);background:linear-gradient(160deg,var(--wood),var(--wood2));border-radius:10px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 5px #6b4524;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.setup .card{width:min(460px,100%);background:linear-gradient(160deg,var(--wood),var(--wood2));border-radius:10px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 0 0 5px var(--frame);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .setup h2{grid-column:1/-1;margin:0;font:700 24px Overpass,sans-serif}
 .setup p{grid-column:1/-1;margin:0;font-size:14px}
 .setup label{display:grid;gap:4px;font-weight:700;font-size:13px}
 .setup .wide,.setup button{grid-column:1/-1}
 .setup .chk{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
 .setup .unote{margin:-6px 0 0;font-size:12.5px;opacity:.75}
-.setup button{background:#3b2413;color:#f6e6cc}
+.setup button{background:var(--strong);color:var(--strongink)}
 .setup .err{color:#8b1a1a;font-weight:700;min-height:1em}
 .repo{position:fixed;right:12px;bottom:8px;display:flex;align-items:center;gap:5px;font:600 12px Overpass,sans-serif;color:#d9b98f;opacity:.55;text-decoration:none;padding:6px 8px;border-radius:6px;z-index:5}
 .repo:hover,.repo:focus-visible{opacity:1}
@@ -150,17 +163,17 @@ details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .alist::-webkit-scrollbar-thumb:hover{background:#6b4524;background-clip:padding-box}
 .alertcard #alertMeta{margin:10px 0 0}
 .alist h3{margin:8px 0 0;font:700 13px Overpass,sans-serif;opacity:.75}
-.alert{background:#f1dcbd;border-radius:8px;padding:10px 12px;border-left:5px solid #e8890c}
+.alert{background:var(--btn);color:var(--btnink);border-radius:8px;padding:10px 12px;border-left:5px solid #e8890c}
 .alert.minor{border-left-color:#9c8468;opacity:.85}
 .alert b{display:block;font-size:15px;line-height:1.3}
 .alert .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;margin-top:4px;opacity:.85}
 .alert .meta .bul{font-size:18px;margin:0}
 .alert p{margin:6px 0 0;font-size:13.5px;white-space:pre-line}
 .alert .desc.clamp{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.alert .more{all:unset;display:inline-flex;align-items:center;gap:4px;font:700 13px/1.2 Overpass,sans-serif;color:#3b2413;cursor:pointer;padding:4px 0}
+.alert .more{all:unset;display:inline-flex;align-items:center;gap:4px;font:700 13px/1.2 Overpass,sans-serif;color:var(--btnink);cursor:pointer;padding:4px 0}
 .alert .more::before{content:'▾';font-size:11px}
 .alert .more[aria-expanded=true]::before{content:'▴'}
-.alert .more:hover{color:#000}
+.alert .more:hover{opacity:.75}
 .alert .more:focus-visible{outline:3px solid #2b6cff;outline-offset:2px;border-radius:3px}
 .alert .more[hidden]{display:none}
 .alert .acts{display:flex;gap:18px;align-items:center;margin-top:6px;line-height:1.2}
@@ -174,7 +187,7 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
 #settings .set{margin-top:0}
 #settings .alist{gap:0}
 .anote{font-weight:500;font-size:12px;opacity:.75}
-.chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:#3b2413}
+.chk input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--strong)}
 .note{font-size:12px;opacity:.75;margin:6px 0 0}
 .mapwrap>svg{width:100%;height:auto;display:block;margin:0 auto}
 /* Phones: the map sits under the board at full width (scroll down to it), with a button to open it full screen */
@@ -186,15 +199,15 @@ button .ico{width:17px;height:17px;margin-right:7px;vertical-align:-3px}
 .mapwrap.big>svg{height:100%!important;max-height:none!important;width:100%}
 .mapwrap.big .mapbig{display:inline-flex;position:fixed;top:max(10px,env(safe-area-inset-top));right:12px}
 body.mapopen{overflow:hidden}
-.lbl{font:600 9.6px Overpass,sans-serif;fill:#3b2413}
+.lbl{font:600 9.6px Overpass,sans-serif;fill:var(--ink)}
 .roomy .lbl{font-size:10.6px}.roomy .area{font-size:14px}
-.lbl.pl{fill:#6d5440;font-style:italic;font-weight:500}
+.lbl.pl{fill:var(--plan);font-style:italic;font-weight:500}
 .lbl.pv{opacity:.6}
 .pbul{font:500 11.5px var(--bulf);fill:#fff}
-.area{font:700 13px Overpass,sans-serif;fill:#4a2e18;opacity:.7}
+.area{font:700 13px Overpass,sans-serif;fill:var(--area);opacity:.7}
 .water{font:italic 600 8.5px Overpass,sans-serif;fill:#007297;letter-spacing:.06em}
-.hit{cursor:pointer}.hit:hover .lbl{fill:#000;text-decoration:underline}
-.sel .lbl{fill:#000;font-weight:800}
+.hit{cursor:pointer}.hit:hover .lbl{fill:var(--ink);text-decoration:underline}
+.sel .lbl{fill:var(--ink);font-weight:800}
 .train{animation:blink 1.2s ease-in-out infinite}
 @keyframes blink{50%{opacity:.45}}
 </style>
@@ -252,6 +265,10 @@ body.mapopen{overflow:hidden}
         <p class="unote">Commute opens to whichever of home or work is closer and shows your next train on the platform. Where to starts from the station nearest you. Your location never leaves this device.</p>
         <label id="testRow" hidden>Test: pretend I'm at<select id="fakeAt"></select></label>
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
+        <label>Frame<select id="cFrame"><option value="oak">Light oak</option><option value="maple">Maple</option><option value="walnut">Walnut</option><option value="slate">Slate</option><option value="black">Black</option></select></label>
+        <label>LED text<select id="cLed"><option value="line">Line colors</option><option value="amber">Amber</option><option value="white">White</option><option value="red">Red</option></select></label>
+        <label>Highlight<select id="cHl"><option value="amber">Amber</option><option value="yellow">Yellow</option><option value="red">Red</option><option value="white">White</option></select></label>
+        <p class="unote">Line bullets and the train lights on the map always keep the official line colors.</p>
         <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
       </div>
       <div class="btns" style="margin-top:10px"><button id="bSetup" type="button">Run setup again</button><button id="bReset" type="button">Reset everything</button></div>
@@ -339,8 +356,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 
 /* ---------- settings ---------- */
-const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,app:'commute',wTo:'',cView:null,mode:'walk',h12:false,key:'TEST',view:'Westlake'};
+const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,app:'commute',wTo:'',cView:null,mode:'walk',h12:false,key:'TEST',view:'Westlake',frame:'oak',led:'line',hl:'amber'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
+/* Color options: set as attributes on <html>, which pick the matching CSS variables */
+const BG={oak:'#2a1d14',maple:'#2a1d14',walnut:'#140d08',slate:'#16191d',black:'#0b0b0c'};
+function applyLook(){const r=document.documentElement;r.dataset.frame=S.frame;r.dataset.led=S.led;r.dataset.hl=S.hl;
+  const m=document.querySelector('meta[name=theme-color]');if(m)m.content=BG[S.frame]||BG.oak}
+applyLook();
 /* Hidden test mode: add ?test to the address to get a "pretend I'm at" station picker in Settings. Kept per tab. */
 let TEST=new URLSearchParams(location.search).has('test');try{if(localStorage.getItem('lbTest')==='1')TEST=true}catch(e){} // also turned on by tapping the clock 5 times
 let fakeAt=TEST?sessionStorage.getItem('lbFakeAt')||'':'';
@@ -405,7 +427,7 @@ function label(x,y,n,side,planned,rot,prov){
   return `<text class="lbl${planned?' pl':''}${prov?' pv':''}" x="${x+dx}" y="${y+3.4}" text-anchor="${a}"${tr}>${esc(n)}${prov?' (provisional)':''}</text>`;
 }
 function stationDot(x,y,planned,color,prov){
-  return planned?`<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#7a5a3e" stroke-width="1.2" stroke-dasharray="1.6 1.4"${prov?' opacity=".5"':''}/>`
+  return planned?`<circle cx="${x}" cy="${y}" r="3" fill="none" style="stroke:var(--plan)" stroke-width="1.2" stroke-dasharray="1.6 1.4"${prov?' opacity=".5"':''}/>`
                 :`<circle cx="${x}" cy="${y}" r="3.1" fill="#fff" stroke="${color}" stroke-width="1.6"/>`;
 }
 function drawMap(){
@@ -420,14 +442,14 @@ function drawMap(){
   s+=`<text class="area" x="${TX-16}" y="${Y['Mountlake Terrace']+4}" text-anchor="end">Seattle</text>`;
   s+=`${S.future?`<text class="area" x="${SBX-16}" y="${yI-88}" text-anchor="end">Bellevue</text>`:`<text class="area" x="${SBX+17}" y="${yI+ROW*2.2}">Bellevue</text>`}`;
   // channel the strips sit in
-  const chan=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#2a1a0e" stroke-width="12" stroke-linejoin="round" stroke-linecap="butt"/>`;
+  const chan=(pts)=>`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" style="stroke:var(--chan)" stroke-width="12" stroke-linejoin="round" stroke-linecap="butt"/>`;
   // Rounded ends: one rounded cap per track end. Ends that sit side by side (both lines at Lynnwood) share a single cap so it reads as one shape.
   const caps=(lines)=>{
     const ends=[];for(const l of lines)for(const [e,p] of [[l[0],l[1]],[l[l.length-1],l[l.length-2]]]){const dx=e[0]-p[0],dy=e[1]-p[1],L=Math.hypot(dx,dy)||1;ends.push({e,u:[dx/L,dy/L]})}
     const groups=[];for(const en of ends){const g=groups.find(g=>g[0].u[0]===en.u[0]&&g[0].u[1]===en.u[1]&&Math.hypot(g[0].e[0]-en.e[0],g[0].e[1]-en.e[1])<20);g?g.push(en):groups.push([en])}
     return groups.map(g=>{const u=g[0].u,n=[-u[1],u[0]],o=g.map(x=>x.e[0]*n[0]+x.e[1]*n[1]),a=Math.min(...o)-6,b=Math.max(...o)+6,c=g[0].e[0]*u[0]+g[0].e[1]*u[1];
       const cx=u[0]*c+n[0]*(a+b)/2,cy=u[1]*c+n[1]*(a+b)/2,ang=Math.atan2(u[1],u[0])*180/Math.PI;
-      return `<rect x="-6" y="${-(b-a)/2}" width="12" height="${b-a}" rx="5" fill="#2a1a0e" transform="translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`}).join('');
+      return `<rect x="-6" y="${-(b-a)/2}" width="12" height="${b-a}" rx="5" style="fill:var(--chan)" transform="translate(${cx.toFixed(2)} ${cy.toFixed(2)}) rotate(${ang.toFixed(1)})"/>`}).join('');
   };
   const l1=live.map(t=>P1[t.n]),l2=[...live.slice(iLyn,iIDC+1).map(t=>P2[t.n]),...eastPts];
   s+=`<g opacity=".85">${chan(l1)+chan(l2)+caps([l1,l2])}</g>`; // one merged shape, so the overlap doesn't show
@@ -848,7 +870,7 @@ function setApp(a){if(S.app===a)return;
 $('tCommute').onclick=()=>setApp('commute');$('tWhere').onclick=()=>setApp('where');
 document.querySelector('.seg').addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setApp(WHERE()?'commute':'where');$(WHERE()?'tWhere':'tCommute').focus()}});
 $('destClear').onclick=()=>{S.wTo='';pick=null;save();render()};
-$('sHome').value=S.home||'';$('sWork').value=S.work||'';$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('scHome').value=S.sHome;$('scWork').value=S.sWork;$('buf').value=S.buffer;
+$('sHome').value=S.home||'';$('sWork').value=S.work||'';$('wHome').value=S.wHome;$('wWork').value=S.wWork;$('key').value=S.key;$('clk').value=S.h12?'12':'24';$('cFrame').value=S.frame;$('cLed').value=S.led;$('cHl').value=S.hl;$('scHome').value=S.sHome;$('scWork').value=S.sWork;$('buf').value=S.buffer;
 $('sHome').onchange=e=>{S.home=e.target.value;save();setView(S.home)};
 $('sWork').onchange=e=>{S.work=e.target.value;save();setView(S.work)};
 $('wHome').oninput=e=>{S.wHome=Math.max(0,+e.target.value||0);save();render()};
@@ -984,6 +1006,7 @@ addEventListener('pointerdown',()=>{if(S.awake&&!wakeLockObj)wake()});
 wake();
 $('fut').onchange=e=>{S.future=e.target.checked;save();layout();drawMap();render()};
 $('clk').onchange=e=>{S.h12=e.target.value==='12';save();render()};
+for(const [id,k] of [['cFrame','frame'],['cLed','led'],['cHl','hl']])$(id).onchange=e=>{S[k]=e.target.value;save();applyLook()};
 $('bMode').onclick=()=>{S.mode=S.mode==='scooter'?'walk':'scooter';save();render()};
 $('bHome').onclick=()=>{if(awayHere()){goTo=goTo==='home'?null:'home';return render()}manualAt=Date.now();S.home?setView(S.home):openSetup()};
 $('bWork').onclick=()=>{if(awayHere()){goTo=goTo==='work'?null:'work';return render()}manualAt=Date.now();S.work?setView(S.work):openSetup()};

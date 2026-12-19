@@ -45,6 +45,9 @@ Your key and settings are saved in your own browser only. They are never part of
 | Keep screen awake | Stops the screen from dimming or sleeping while the board is open. Works on the live link (not a local file) in Chrome and Safari, including Add to Home Screen on iPad |
 | Pick home or work station by my location (optional) | Off by default. When on, Commute opens to whichever of your home and work stations is closer and switches to your next train when you're on the platform, and Where to starts from the station nearest you. Your location is only compared to the station coordinates on your device and is never sent anywhere. Tapping Home or Work yourself overrides it for 20 minutes. See [Privacy](#privacy). |
 | Clock | 12-hour or 24-hour |
+| Frame | Light oak, maple, walnut, slate or black, for the board and the pop-ups |
+| LED text | Line colors (green 1 Line, blue 2 Line), or all amber, white or red |
+| Highlight | Color of the leave-by text and the "you're here" marks: amber, yellow, red or white. Line bullets and the map's train lights always keep the official colors |
 | OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
 
 At the bottom of Settings, **Run setup again** reopens the setup card with your current choices, and **Reset everything** clears all saved settings on that device (API key included) and starts over like a new visitor. As such, reset needs a second tap to confirm.
