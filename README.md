@@ -21,12 +21,12 @@ A live departure board for the Sound Transit Link light rail, styled like an LED
 - **Future lines** (3 Line, 4 Line, Everett Extension, Tacoma Dome Extension, Ballard Extension, West Seattle Extension, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
 - **LED font** for the clock, station name and departures, drawn on a real 5x7 dot grid. The clock colon blinks.
 - **Official Sound Transit line colors** and bullet style as specified in their [Brand Guidelines](https://www.soundtransit.org/get-to-know-us/our-brand/colors).
-- **Connections** under the train list, like the displays on board: the Link lines that stop there, plus the N and S Line (Sounder), streetcar, Amtrak, ferry, monorail, Greyhound® and airport where they connect. The row only shows where there's an actual connection, so most 1 Line stations south of Stadium and 2 Line stations from Judkins Park east don't have one. Amtrak and Greyhound use their official logos (see [`logos/`](logos/README.md)).
+- **Connections** under the train list, like the displays on board: the Link lines that stop there, plus the N and S Line (Sounder), streetcar, Amtrak, ferry, monorail, Greyhound and airport where they connect. The row only shows where there's an actual connection, so most 1 Line stations south of Stadium and 2 Line stations from Judkins Park east don't have one. Amtrak and Greyhound use their official logos (see [`logos/`](logos/README.md)).
 - **Fits the screen** on a Mac, iPad or big monitor. Phones instead get a stacked layout, where the departures and leave-by time fit on screen, and the map sits below at full width (scroll down), with a **Full screen** button to open it on its own.
 
 ## Setup
 
-1. Open the live link above. For iPhone/iPad (Safari), Tap **Share > Add to Home Screen** to get it as a full-screen app. For Android™ (Google Chrome™), Tap More <img width="16" height="16" alt="More" src="https://github.com/user-attachments/assets/6e1cea2c-4ef7-44e7-89c5-45c84245e77b" /> > Install and create shortcut <img width="16" height="16" alt="Install and create shortcut" src="https://github.com/user-attachments/assets/7cd46ab3-5bee-4969-b272-f43841977007" /> > Create shortcut.
+1. Open the live link above. For iPhone/iPad (Safari), Tap **Share > Add to Home Screen** to get it as a full-screen app. For Android (Google Chrome), Tap More <img width="16" height="16" alt="More" src="https://github.com/user-attachments/assets/6e1cea2c-4ef7-44e7-89c5-45c84245e77b" /> > Install and create shortcut <img width="16" height="16" alt="Install and create shortcut" src="https://github.com/user-attachments/assets/7cd46ab3-5bee-4969-b272-f43841977007" /> > Create shortcut.
 
 
 2. If you already have a OneBusAway API key, tap the **gear** button to open Settings and paste it in the API Key box. It also works with the public `TEST` key, but that one is shared by everyone and gets heavily rate limited. You can request a free personal OneBusAway API key from Sound Transit by emailing oba_api_key@soundtransit.org, include your name, and acknowledge that you've read and agreed to the [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
@@ -133,9 +133,23 @@ Update (19 Dec 2026): All the necessary parts have now either been ordered or wi
 
 ## Notes/Legal (the boring stuff)
 
-Not affiliated with or endorsed by Sound Transit. Line names, colors and bullet icons belong to Sound Transit and are used here for a personal, non-commercial project.
+Not affiliated with or endorsed by Sound Transit, or by any other company named here. Line names, colors and bullet icons belong to Sound Transit and are used here for a personal, non-commercial project. The Amtrak and Greyhound logos are only used to show where those connections are. Station maps are provided by GoodMaps, and transit data comes from OneBusAway under Sound Transit's [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
 
-App Store is a service mark of Apple Inc. iPhone, iPad, and Safari are trademarks of Apple Inc. Google Play, Android, and Google Chrome are trademarks of Google LLC. Sound Transit is a trademark of the Central Puget Sound Regional Transit Authority. Amtrak is a service mark of the National Railroad Passenger Corporation. Greyhound is a trademark of Greyhound Lines, Inc. GoodMaps is a trademark of Goodmaps Inc. OneBusAway is a trademark of the Open Transit Software Foundation.
+All trademarks belong to their respective owners:
+
+- Sound Transit is a trademark of the Central Puget Sound Regional Transit Authority.
+- Apple, App Store, iPhone, iPad, Mac, Safari and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.
+- Google, Google Play, Android, Google Chrome, Google Maps and Google Fonts are trademarks of Google LLC.
+- Amtrak is a registered service mark of the National Railroad Passenger Corporation.
+- Greyhound is a registered trademark of Greyhound Lines, Inc.
+- GoodMaps is a trademark of GoodMaps Inc.
+- OneBusAway is a trademark of the Open Transit Software Foundation.
+- Adobe and Adobe Fonts are trademarks of Adobe Inc.
+- Akzidenz-Grotesk is a trademark of Berthold Types Limited.
+- GitHub is a trademark of GitHub, Inc.
+- Amazon Web Services and Amazon S3 are trademarks of Amazon.com, Inc. or its affiliates.
+- Adafruit and Matrix Portal are trademarks of Adafruit Industries.
+- ESP32 is a trademark of Espressif Systems.
 
 Licensed under GPL-3.0. See `LICENSE`.
 
