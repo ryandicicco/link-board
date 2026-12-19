@@ -135,21 +135,7 @@ Update (19 Dec 2026): All the necessary parts have now either been ordered or wi
 
 Not affiliated with or endorsed by Sound Transit, or by any other company named here. Line names, colors and bullet icons belong to Sound Transit and are used here for a personal, non-commercial project. The Amtrak and Greyhound logos are only used to show where those connections are. Station maps are provided by GoodMaps, and transit data comes from OneBusAway under Sound Transit's [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
 
-All trademarks belong to their respective owners:
-
-- Sound Transit is a trademark of the Central Puget Sound Regional Transit Authority.
-- Apple, App Store, iPhone, iPad, Mac, Safari and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.
-- Google, Google Play, Android, Google Chrome, Google Maps and Google Fonts are trademarks of Google LLC.
-- Amtrak is a registered service mark of the National Railroad Passenger Corporation.
-- Greyhound is a registered trademark of Greyhound Lines, Inc.
-- GoodMaps is a trademark of GoodMaps Inc.
-- OneBusAway is a trademark of the Open Transit Software Foundation.
-- Adobe and Adobe Fonts are trademarks of Adobe Inc.
-- Akzidenz-Grotesk is a trademark of Berthold Types Limited.
-- GitHub is a trademark of GitHub, Inc.
-- Amazon Web Services and Amazon S3 are trademarks of Amazon.com, Inc. or its affiliates.
-- Adafruit and Matrix Portal are trademarks of Adafruit Industries.
-- ESP32 is a trademark of Espressif Systems.
+Sound Transit is a trademark of the Central Puget Sound Regional Transit Authority. Apple, App Store, iPhone, iPad, Mac, Safari and Xcode are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Google, Google Play, Android, Google Chrome, Google Maps and Google Fonts are trademarks of Google LLC. Amtrak is a registered service mark of the National Railroad Passenger Corporation. Greyhound is a registered trademark of Greyhound Lines, Inc. GoodMaps is a trademark of GoodMaps Inc. OneBusAway is a trademark of the Open Transit Software Foundation. Adobe and Adobe Fonts are trademarks of Adobe Inc. Akzidenz-Grotesk is a trademark of Berthold Types Limited. GitHub is a trademark of GitHub, Inc. Amazon Web Services and Amazon S3 are trademarks of Amazon.com, Inc. or its affiliates. Adafruit and Matrix Portal are trademarks of Adafruit Industries. ESP32 is a trademark of Espressif Systems. All other trademarks belong to their respective owners.
 
 Licensed under GPL-3.0. See `LICENSE`.
 
