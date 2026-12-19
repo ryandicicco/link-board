@@ -21,7 +21,7 @@ A live departure board for the Sound Transit Link light rail, styled like an LED
 - **Future lines** (3 Line, 4 Line, Everett Extension, Tacoma Dome Extension, Ballard Extension, West Seattle Extension, infill stations) can be turned on in Settings. They show as dashed, unlit LEDs.
 - **LED font** for the clock, station name and departures, drawn on a real 5x7 dot grid. The clock colon blinks.
 - **Official Sound Transit line colors** and bullet style as specified in their [Brand Guidelines](https://www.soundtransit.org/get-to-know-us/our-brand/colors).
-- **Connections** under the train list, like the displays on board: the Link lines that stop there, plus the N and S Line (Sounder), streetcar, Amtrak, ferry, monorail, Greyhound and airport where they connect.
+- **Connections** under the train list, like the displays on board: the Link lines that stop there, plus the N and S Line (Sounder), streetcar, Amtrak, ferry, monorail, Greyhound and airport where they connect. Amtrak and Greyhound use generic icons unless you add their logos to [`logos/`](logos/README.md).
 - **Fits the screen** on a Mac, iPad or big monitor. Phones instead get a stacked layout, where the departures and leave-by time fit on screen, and the map sits below at full width (scroll down), with a **Full screen** button to open it on its own.
 
 ## Setup
