@@ -821,8 +821,9 @@ const XI={
   bus:['Greyhound','<rect x="3" y="5" width="18" height="12" rx="2.5"/><path d="M3 11h18M10 5v6"/><circle cx="7.5" cy="19" r="1.6"/><circle cx="16.5" cy="19" r="1.6"/>'],
   amtrak:['Amtrak','<path d="M2 7.5h13.5c1.5 0 2.6.6 3.5 1.6l2.6 3.2c.6.8.2 2.2-1 2.2H2z"/><path d="M2 11.5h18.5M5.5 7.5v4M9.5 7.5v4M13.5 7.5v4M1.5 19h21"/><circle cx="6" cy="17" r="1.2"/><circle cx="16" cy="17" r="1.2"/>'],
   plane:['Airport','<path fill="currentColor" stroke="none" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/>']};
-const XFER={"Symphony":['ferry'],"Pioneer Square":['ferry'],"Int'l Dist/Chinatown":['N','S','streetcar','amtrak'],"Stadium":['bus'],"Capitol Hill":['streetcar'],
-  "Westlake":['streetcar','monorail'],"SeaTac/Airport":['plane']};
+XI.slu=['SLU Streetcar',XI.streetcar[1]];XI.fh=['FH Streetcar',XI.streetcar[1]]; // South Lake Union and First Hill lines
+const XFER={"Symphony":['ferry'],"Pioneer Square":['ferry'],"Int'l Dist/Chinatown":['N','S','fh','amtrak'],"Stadium":['bus'],"Capitol Hill":['fh'],
+  "Westlake":['slu','monorail'],"SeaTac/Airport":['plane']};
 /* Optional logos: if the repo has logos/amtrak.svg (or .png) or logos/greyhound.svg (or .png), that image is shown instead of the
    generic icon. Nothing is bundled; add the files yourself. Checked once at load. */
 const LOGO={};
