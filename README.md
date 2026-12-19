@@ -26,7 +26,7 @@ A live departure board for the Sound Transit Link light rail, styled like an LED
 
 ## Setup
 
-1. Open the live link above. For iPhone/iPad, Tap **Share > Add to Home Screen** (to get it as a full-screen app. For Android (Google Chrome), Tap More <img width="16" height="16" alt="More" src="https://github.com/user-attachments/assets/6e1cea2c-4ef7-44e7-89c5-45c84245e77b" /> > Install and create shortcut <img width="16" height="16" alt="Install and create shortcut" src="https://github.com/user-attachments/assets/7cd46ab3-5bee-4969-b272-f43841977007" /> > Create shortcut.
+1. Open the live link above. For iPhone/iPad (Safari), Tap **Share > Add to Home Screen** to get it as a full-screen app. For Android (Google Chrome), Tap More <img width="16" height="16" alt="More" src="https://github.com/user-attachments/assets/6e1cea2c-4ef7-44e7-89c5-45c84245e77b" /> > Install and create shortcut <img width="16" height="16" alt="Install and create shortcut" src="https://github.com/user-attachments/assets/7cd46ab3-5bee-4969-b272-f43841977007" /> > Create shortcut.
 
 
 2. If you already have a OneBusAway API key, tap the **gear** button to open Settings and paste it in the API Key box. It also works with the public `TEST` key, but that one is shared by everyone and gets rate limited a lot. You can request a free personal OneBusAway API key from Sound Transit by emailing oba_api_key@soundtransit.org, include your name, and acknowledge that you've read and agreed to the [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
