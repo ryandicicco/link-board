@@ -73,7 +73,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:#2a1d14;color:var(--
 .xi{display:inline-flex;align-items:center;gap:4px;color:#d7e4f3;font:700 13px/1 Overpass,sans-serif;letter-spacing:.01em}
 @media(max-width:600px){.xfer{gap:6px 8px}.xfer .xl{font-size:11px;letter-spacing:.04em}.xfer .bul{font-size:22px}.xi{font-size:12px}.xi svg{width:19px;height:19px}}
 .xi svg{width:21px;height:21px;flex:none}
-.xlogo{height:22px;width:auto;max-width:96px;display:block;background:#f2f5f9;border-radius:4px;padding:2px 5px} /* light chip so dark logos show on the LED panel */
+.xlogo{height:24px;width:auto;max-width:96px;display:block;background:#f2f5f9;border-radius:4px;padding:2px 5px} /* light chip so dark logos show on the LED panel */
 #clock{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#f1dcbd;color:#2a1a0e;border:2px solid #6b4423;font:700 14px Overpass,sans-serif;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -811,7 +811,7 @@ function renderXfer(st){
   const bul=(l,name)=>`<span class="bul b${l}" role="img" aria-label="${name}"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${l}</text></svg></span>`;
   const links=['1','2'].filter(l=>(l==='1'?ORDER1:ORDER2).includes(st)).map(l=>bul(l,l+' Line'));
   const extra=XFER[st]||[],sounder=extra.filter(x=>x==='N'||x==='S').map(l=>bul(l,l+' Line (Sounder)'));
-  const icons=extra.filter(x=>XI[x]).map(x=>LOGO[x]?`<span class="xi" role="img" aria-label="${XI[x][0]}"><img class="xlogo" src="${LOGO[x]}" alt=""></span>`:`<span class="xi"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${XI[x][1]}</svg>${XI[x][0]}</span>`);
+  const icons=extra.filter(x=>XI[x]).map(x=>LOGO[x]?`<span class="xi" ><img class="xlogo" src="${LOGO[x]}" alt="">${XI[x][0]}</span>`:`<span class="xi"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${XI[x][1]}</svg>${XI[x][0]}</span>`);
   $('xfer').innerHTML=`<span class="xl">Connect to:</span><span class="buls">${links.concat(sounder).join('')}</span>`+icons.join('');
 }
 function renderTrains(){
