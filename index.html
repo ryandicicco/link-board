@@ -841,6 +841,8 @@ function renderXfer(st){
   const links=['1','2'].filter(l=>(l==='1'?ORDER1:ORDER2).includes(st)).map(l=>bul(l,l+' Line'));
   const extra=XFER[st]||[],sounder=extra.filter(x=>x==='N'||x==='S').map(l=>bul(l,l+' Line (Sounder)'));
   const icons=extra.filter(x=>XI[x]).map(x=>LOGO[x]?`<span class="xi" ><img class="xlogo" src="${LOGO[x]}" alt="">${XI[x][0]}</span>`:`<span class="xi"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${XI[x][1]}</svg>${XI[x][0]}</span>`);
+  // no row at all unless there's a real connection: another Link line here, or something in XFER (e.g. SeaTac's airport)
+  $('xfer').style.display=links.length>1||extra.length?'':'none';
   $('xfer').innerHTML=`<span class="xl">Connect to:</span><span class="buls">${links.concat(sounder).join('')}</span>`+icons.join('');
 }
 function renderTrains(){
