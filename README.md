@@ -139,5 +139,5 @@ Sound Transit is a trademark of the Central Puget Sound Regional Transit Authori
 
 Licensed under GPL-3.0. See `LICENSE`.
 
-<img width="2544" height="1188" alt="5538A22D-ADF5-42DA-B3A4-65EE8C42F5A3_1_201_a" src="https://github.com/user-attachments/assets/8ef72199-a25f-4967-98a8-111bf7fc3449" />
-<img width="2542" height="1187" alt="81D8887A-5B21-46C6-B760-91A086968149_1_201_a" src="https://github.com/user-attachments/assets/1f1c1484-ec5c-409e-912d-fa6721276f55" />
+<img width="2547" height="1181" alt="Screenshot 2026-12-20 at 10 53 33 AM" src="https://github.com/user-attachments/assets/e1b7edba-1951-4c4a-8715-f7317c8a97d0" />
+<img width="2547" height="1181" alt="Screenshot 2026-12-20 at 10 54 01 AM" src="https://github.com/user-attachments/assets/0032397b-2aa1-4d6c-afe1-08f4d1ed9bea" />
