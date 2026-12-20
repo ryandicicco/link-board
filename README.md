@@ -39,6 +39,7 @@ Your key and settings are saved in your own browser only. They are never part of
 | Setting | Description |
 | --- | --- |
 | Home / Work station | Stations the Home and Work buttons jump to, and the trip the leave-by time is calculated for |
+| Default (next to each station) | Walking or Scooter for that side of your commute. When the board moves to that station (or you come back after a few hours), it switches to its default. Flipping it on the board still sticks for that trip. Tap the lit one again for no default |
 | Walk / Scooter times | Minutes to get to each station. The Scooter / Walking button on the board picks which pair to use |
 | Spare time at station | Extra minutes the leave-by time keeps in hand once you get to the station (2 by default, 0 to 15) |
 | Show future lines and stations | Shows future planned stations and lines on the map. Off by default |
@@ -72,7 +73,7 @@ Everything you set is saved only in your browser's local storage on that device:
 
 - Home and work stations
 - Walk and scooter times, spare time
-- Walking or Scooter mode, clock format, and the on/off toggles
+- Walking or Scooter mode and your default for each station, clock format, colors, and the on/off toggles
 - Your OneBusAway API key
 - Which station you last had open
 

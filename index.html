@@ -134,7 +134,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid 
 details{font-size:14px}summary{cursor:pointer;font-weight:700;min-height:32px}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 [hidden]{display:none!important} /* layout rules like .set label{display:grid} must never un-hide things */
-.set label{display:grid;gap:4px;font-weight:700;font-size:13px;align-content:end} /* boxes line up even when one label wraps */
+.set label{display:grid;gap:4px;font-weight:700;font-size:13px;align-content:end}
+.stpair{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch;grid-column:1/-1}
+.dmode{display:grid;grid-template-rows:auto 1fr;gap:4px;font-weight:700;font-size:13px;justify-items:start}
+.seg.mini{width:auto;padding:3px;gap:3px;border-radius:10px;align-self:stretch}
+.seg.mini button{flex:none;min-height:36px;padding:0 9px;font-size:13px}
+.seg.mini button[aria-checked="true"]{background:var(--btn);color:var(--btnink)}
+.seg.mini .ico{width:18px;height:18px}
+.dnote{grid-column:1/-1;margin-top:-4px}
+ /* boxes line up even when one label wraps */
 .set .chk{flex-wrap:wrap}.chk .ctext{flex:1 1 0;min-width:0}.chk .anote:not(:empty){flex-basis:100%;padding-left:32px;margin-top:-8px} /* notes like (nearest: X) go on their own line */
 .alist.more{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to bottom,#000 calc(100% - 36px),transparent)} /* fades out when there's more to scroll */
 .set .chk{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px;cursor:pointer}
@@ -253,8 +261,9 @@ body.mapopen{overflow:hidden}
     <h2 id="settingsTitle">Settings</h2>
     <div class="alist">
       <div class="set">
-        <label>Home station<select id="sHome"></select></label>
-        <label>Work station<select id="sWork"></select></label>
+        <div class="stpair"><label>Home station<select id="sHome"></select></label><div class="dmode"><span id="dHomeL">Default</span><div class="seg mini" id="dHome" role="radiogroup" aria-labelledby="dHomeL"><button type="button" role="radio" data-m="walk" aria-label="Walking by default to and from home"></button><button type="button" role="radio" data-m="scooter" aria-label="Scooter by default to and from home"></button></div></div></div>
+        <div class="stpair"><label>Work station<select id="sWork"></select></label><div class="dmode"><span id="dWorkL">Default</span><div class="seg mini" id="dWork" role="radiogroup" aria-labelledby="dWorkL"><button type="button" role="radio" data-m="walk" aria-label="Walking by default to and from work"></button><button type="button" role="radio" data-m="scooter" aria-label="Scooter by default to and from work"></button></div></div></div>
+        <p class="unote dnote">Default: the mode the board switches to when you head out from that station. You can still flip it on the board for one trip.</p>
         <label>Walk to home station (min)<input id="wHome" type="number" min="0" max="60" inputmode="numeric"></label>
         <label>Walk to work station (min)<input id="wWork" type="number" min="0" max="60" inputmode="numeric"></label>
         <label>Scooter to home station (min)<input id="scHome" type="number" min="0" max="60" inputmode="numeric"></label>
@@ -359,7 +368,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const $=id=>document.getElementById(id);
 
 /* ---------- settings ---------- */
-const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,app:'commute',wTo:'',cView:null,mode:'walk',h12:false,key:'TEST',view:'Westlake',frame:'oak',led:'line',hl:'amber'};
+const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,app:'commute',wTo:'',cView:null,mode:'walk',dHome:'',dWork:'',modeSide:'',modeAt:0,h12:false,key:'TEST',view:'Westlake',frame:'oak',led:'line',hl:'amber'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
 /* Color options: set as attributes on <html>, which pick the matching CSS variables */
 const BG={oak:'#2a1d14',maple:'#2a1d14',walnut:'#140d08',slate:'#16191d',black:'#0b0b0c'};
@@ -660,13 +669,21 @@ const FAR=60;
 function clk(t){const d=new Date(t),h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');return S.h12?`${h%12||12}:${m} ${h<12?'AM':'PM'}`:`${String(h).padStart(2,'0')}:${m}`}
 const whenX=x=>x.m<=0?'now':x.m>=FAR?`at ${clk(x.t)}`:`in ${x.m} min`;
 const headX=x=>x.m<=0?'TRAIN ARRIVING NOW':x.m>=FAR?`NEXT TRAIN AT ${clk(x.t)}`:`NEXT TRAIN IN ${x.m} MIN`;
+/* Default mode per side: when the board moves to the other side of the commute (or after 4 hours, i.e. a new trip),
+   switch to that station's default. A tap on the board's Walking/Scooter button sticks until then. */
+function applyDefMode(st){
+  if(S.app!=='commute'||!st)return;
+  const side=st===S.home?'home':st===S.work?'work':'';if(!side)return;
+  if(side===S.modeSide&&Date.now()-(S.modeAt||0)<4*3600e3)return;
+  S.modeSide=side;S.modeAt=Date.now();const d=side==='home'?S.dHome:S.dWork;if(d)S.mode=d;save();
+}
 function render(){
   const now=new Date();
   {const h=now.getHours(),m=String(now.getMinutes()).padStart(2,'0');
    const hh=S.h12?String(h%12||12):String(h).padStart(2,'0'),ap=S.h12?(h<12?' AM':' PM'):'';
    $('clock').innerHTML=ledText(hh+':'+m+ap,now.getSeconds()%2===1);
    $('clock').setAttribute('aria-label',`${hh}:${m}${ap}`);}
-  const st=S.view;{const n=$('stName'),gm=GOODMAPS[st]||(ORDER1.includes(st)||ORDER2.includes(st));n.innerHTML='<span class="stn">'+ledText((HEADNAME[st]||SHORT[st]||st).toUpperCase())+'</span>'+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="brk"></span><span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="long">YOU'RE </span>HERE</span>`:'')
+  const st=S.view;applyDefMode(st);{const n=$('stName'),gm=GOODMAPS[st]||(ORDER1.includes(st)||ORDER2.includes(st));n.innerHTML='<span class="stn">'+ledText((HEADNAME[st]||SHORT[st]||st).toUpperCase())+'</span>'+(gm?'<svg class=\"mapico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z\"/><path d=\"M9 4v14M15 6v14\"/></svg>':'')+(atHere()?`<span class="brk"></span><span class="here"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span class="long">YOU'RE </span>HERE</span>`:'')
 ;
     {n.style.fontSize='';n.classList.remove('hb');const t=n.querySelector('.stn'),base=parseFloat(getComputedStyle(n).fontSize);
      const fit=()=>{let f=base;while(t.scrollWidth>t.clientWidth+1&&f>15){f-=1;n.style.fontSize=f+'px'}return f};
@@ -1016,7 +1033,13 @@ wake();
 $('fut').onchange=e=>{S.future=e.target.checked;save();layout();drawMap();render()};
 $('clk').onchange=e=>{S.h12=e.target.value==='12';save();render()};
 for(const [id,k] of [['cFrame','frame'],['cLed','led'],['cHl','hl']])$(id).onchange=e=>{S[k]=e.target.value;save();applyLook()};
-$('bMode').onclick=()=>{S.mode=S.mode==='scooter'?'walk':'scooter';save();render()};
+$('bMode').onclick=()=>{S.mode=S.mode==='scooter'?'walk':'scooter';S.modeAt=Date.now();save();render()};
+function drawDefModes(){for(const [id,k] of [['dHome','dHome'],['dWork','dWork']])
+  $(id).querySelectorAll('button').forEach(b=>{if(!b.innerHTML)b.innerHTML=b.dataset.m==='walk'?ICO_WALK:ICO_SCOOT;b.setAttribute('aria-checked',S[k]===b.dataset.m)})}
+for(const [id,k,side] of [['dHome','dHome','home'],['dWork','dWork','work']])
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[k]=S[k]===b.dataset.m?'':b.dataset.m; // tap the lit one again for no default
+    if(S[k]&&S.modeSide===side){S.mode=S[k];S.modeAt=Date.now()}save();drawDefModes();render()};
+drawDefModes();
 $('bHome').onclick=()=>{if(awayHere()){goTo=goTo==='home'?null:'home';return render()}manualAt=Date.now();S.home?setView(S.home):openSetup()};
 $('bWork').onclick=()=>{if(awayHere()){goTo=goTo==='work'?null:'work';return render()}manualAt=Date.now();S.work?setView(S.work):openSetup()};
 /* First-run setup: no stations are preset, so nobody's commute is baked into the page */
