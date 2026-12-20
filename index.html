@@ -23,6 +23,16 @@
 :root[data-frame=walnut]{--wood:#6f4b31;--wood2:#56381f;--frame:#2c1b0e;--bg:#140d08;--ink:#f6e6cc;--strong:#1b120a;--chan:#160e07;--area:#f0d9b5;--plan:#d6bd98;--link:#ffc27a;--seg:#1b120a}
 :root[data-frame=slate]{--wood:#c3c8ce;--wood2:#a4abb3;--frame:#4a5058;--bg:#16191d;--ink:#1f2328;--btn:#eef0f2;--btnink:#1f2328;--strong:#1f2328;--strongink:#f2f4f6;--chan:#1c2026;--area:#2e343b;--plan:#525a63;--link:#1d4f91;--seg:#2a2f36}
 :root[data-frame=black]{--wood:#2c2c2f;--wood2:#1c1c1e;--frame:#000;--bg:#0b0b0c;--ink:#ececee;--btn:#e4e4e7;--btnink:#18181b;--strong:#ffb23f;--strongink:#18181b;--chan:#0a0a0b;--area:#d4d4d8;--plan:#a1a1aa;--link:#ffc27a;--seg:#3a3a3e}
+:root[data-frame=cherry]{--wood:#8a4a35;--wood2:#6d3626;--frame:#3a1a10;--bg:#1a0b07;--ink:#fbe9df;--btn:#f6e0d2;--btnink:#3a1a10;--strong:#2a120a;--strongink:#fbe9df;--chan:#1f0d07;--area:#f6dccd;--plan:#dbb4a0;--link:#ffc89a;--seg:#2a120a}
+:root[data-frame=navy]{--wood:#2d4a6b;--wood2:#1f3550;--frame:#10203a;--bg:#0a1220;--ink:#eaf1f8;--btn:#e6edf5;--btnink:#10203a;--strong:#0c1a2e;--strongink:#eaf1f8;--chan:#0a1424;--area:#dbe6f2;--plan:#a9bccf;--link:#9fd0ff;--seg:#0c1a2e}
+:root[data-frame=forest]{--wood:#3f5f44;--wood2:#2e4733;--frame:#17271a;--bg:#0c140d;--ink:#eef4ea;--btn:#e9efe3;--btnink:#17271a;--strong:#102014;--strongink:#eef4ea;--chan:#0b150c;--area:#dde9d6;--plan:#a9bfa2;--link:#b8f0a0;--seg:#102014}
+:root[data-frame=white]{--wood:#f4f4f2;--wood2:#e2e2de;--frame:#9a9a94;--bg:#2a2a2c;--ink:#1d1d1f;--btn:#ffffff;--btnink:#1d1d1f;--strong:#1d1d1f;--strongink:#ffffff;--chan:#1d1d1f;--area:#3a3a3c;--plan:#77777a;--link:#1d4f91;--seg:#2f2f31}
+:root[data-led=green]{--t1:#3dff5a;--t2:#3dff5a;--tst:#a6ffb2}
+:root[data-led=yellow]{--t1:#ffe03a;--t2:#ffe03a;--tst:#fff09a}
+:root[data-led=cyan]{--t1:#3ae6ff;--t2:#3ae6ff;--tst:#a8f4ff}
+:root[data-hl=green]{--amber:#3dff5a;--amber2:#a6ffb2}
+:root[data-hl=cyan]{--amber:#3ae6ff;--amber2:#a8f4ff}
+:root[data-hl=pink]{--amber:#ff6fb5;--amber2:#ffb3d8}
 :root[data-led=amber]{--t1:#ffb23f;--t2:#ffb23f;--tst:#ffd38a}
 :root[data-led=white]{--t1:#f2f6fa;--t2:#f2f6fa;--tst:#ffffff}
 :root[data-led=red]{--t1:#ff4d3a;--t2:#ff4d3a;--tst:#ff8a7d}
@@ -275,9 +285,9 @@ body.mapopen{overflow:hidden}
         <p class="unote">Commute opens to whichever of home or work is closer and shows your next train on the platform. Where to starts from the station nearest you. Your location never leaves this device.</p>
         <label id="testRow" hidden>Test: pretend I'm at<select id="fakeAt"></select></label>
         <label>Clock<select id="clk"><option value="24">24-hour (20:07)</option><option value="12">12-hour (8:07 PM)</option></select></label>
-        <label>Frame<select id="cFrame"><option value="oak">Light oak</option><option value="maple">Maple</option><option value="walnut">Walnut</option><option value="slate">Slate</option><option value="black">Black</option></select></label>
-        <label>LED text<select id="cLed"><option value="line">Line colors</option><option value="amber">Amber</option><option value="white">White</option><option value="red">Red</option></select></label>
-        <label>Highlight<select id="cHl"><option value="amber">Amber</option><option value="yellow">Yellow</option><option value="red">Red</option><option value="white">White</option></select></label>
+        <label>Frame<select id="cFrame"><option value="oak">Light oak</option><option value="maple">Maple</option><option value="walnut">Walnut</option><option value="slate">Slate</option><option value="black">Black</option><option value="cherry">Cherry</option><option value="navy">Navy</option><option value="forest">Forest green</option><option value="white">White</option></select></label>
+        <label>LED text<select id="cLed"><option value="line">Line colors</option><option value="amber">Amber</option><option value="white">White</option><option value="red">Red</option><option value="green">Green</option><option value="yellow">Yellow</option><option value="cyan">Cyan</option></select></label>
+        <label>Highlight<select id="cHl"><option value="amber">Amber</option><option value="yellow">Yellow</option><option value="red">Red</option><option value="white">White</option><option value="green">Green</option><option value="cyan">Cyan</option><option value="pink">Pink</option></select></label>
         <p class="unote">Line bullets and the train lights on the map always keep the official line colors.</p>
         <label style="grid-column:1/-1">OneBusAway API key<input id="key" type="text" autocomplete="off" spellcheck="false"></label>
       </div>
@@ -371,7 +381,7 @@ const $=id=>document.getElementById(id);
 const DEF={awake:false,future:false,home:null,work:null,wHome:8,wWork:8,sHome:3,sWork:3,buffer:2,autoLoc:false,app:'commute',wTo:'',cView:null,mode:'walk',dHome:'',dWork:'',modeSide:'',modeAt:0,h12:false,key:'TEST',view:'Westlake',frame:'oak',led:'line',hl:'amber'};
 let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem('linkboard')||'{}')}}catch(e){}
 /* Color options: set as attributes on <html>, which pick the matching CSS variables */
-const BG={oak:'#2a1d14',maple:'#2a1d14',walnut:'#140d08',slate:'#16191d',black:'#0b0b0c'};
+const BG={oak:'#2a1d14',maple:'#2a1d14',walnut:'#140d08',slate:'#16191d',black:'#0b0b0c',cherry:'#1a0b07',navy:'#0a1220',forest:'#0c140d',white:'#2a2a2c'};
 function applyLook(){const r=document.documentElement;r.dataset.frame=S.frame;r.dataset.led=S.led;r.dataset.hl=S.hl;
   const m=document.querySelector('meta[name=theme-color]');if(m)m.content=BG[S.frame]||BG.oak}
 applyLook();
