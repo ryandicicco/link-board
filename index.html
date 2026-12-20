@@ -126,6 +126,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(
 .btns>.iconbtn{flex:0 0 44px;min-width:44px}
 .btns>button:not(.iconbtn){display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:16px;padding-top:2px}
 .btns>button:not(.iconbtn) .ico{width:19px;height:19px;margin:0;flex:none;transform:translateY(-2px)}
+.ico.dual{aspect-ratio:52/24}.btns>button:not(.iconbtn) .ico.dual{width:auto}.seg.mini .ico.dual{width:auto}
+#bMode{flex-grow:1.8}#bMode.nolbl .lbl2{display:none}
 .blabels{display:grid;grid-template-columns:repeat(4,1fr) 44px;column-gap:8px;margin-bottom:-6px;font:700 11px/1 Overpass,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);opacity:.8}
 .blabels span{padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bl-from{grid-column:1/3}.bl-how{grid-column:3}
 @media(max-width:600px){.blabels{grid-template-columns:repeat(5,1fr)}}
@@ -271,13 +273,13 @@ body.mapopen{overflow:hidden}
     <h2 id="settingsTitle">Settings</h2>
     <div class="alist">
       <div class="set">
-        <div class="stpair"><label>Home station<select id="sHome"></select></label><div class="dmode"><span id="dHomeL">Default</span><div class="seg mini" id="dHome" role="radiogroup" aria-labelledby="dHomeL"><button type="button" role="radio" data-m="walk" aria-label="Walking by default to and from home"></button><button type="button" role="radio" data-m="scooter" aria-label="Scooter by default to and from home"></button></div></div></div>
-        <div class="stpair"><label>Work station<select id="sWork"></select></label><div class="dmode"><span id="dWorkL">Default</span><div class="seg mini" id="dWork" role="radiogroup" aria-labelledby="dWorkL"><button type="button" role="radio" data-m="walk" aria-label="Walking by default to and from work"></button><button type="button" role="radio" data-m="scooter" aria-label="Scooter by default to and from work"></button></div></div></div>
+        <div class="stpair"><label>Home station<select id="sHome"></select></label><div class="dmode"><span id="dHomeL">Default</span><div class="seg mini" id="dHome" role="radiogroup" aria-labelledby="dHomeL"><button type="button" role="radio" data-m="walk" aria-label="Walking by default to and from home"></button><button type="button" role="radio" data-m="scooter" aria-label="Scooter or bike by default to and from home"></button></div></div></div>
+        <div class="stpair"><label>Work station<select id="sWork"></select></label><div class="dmode"><span id="dWorkL">Default</span><div class="seg mini" id="dWork" role="radiogroup" aria-labelledby="dWorkL"><button type="button" role="radio" data-m="walk" aria-label="Walking by default to and from work"></button><button type="button" role="radio" data-m="scooter" aria-label="Scooter or bike by default to and from work"></button></div></div></div>
         <p class="unote dnote">Default: the mode the board switches to when you head out from that station. You can still flip it on the board for one trip.</p>
         <label>Walk to home station (min)<input id="wHome" type="number" min="0" max="60" inputmode="numeric"></label>
         <label>Walk to work station (min)<input id="wWork" type="number" min="0" max="60" inputmode="numeric"></label>
-        <label>Scooter to home station (min)<input id="scHome" type="number" min="0" max="60" inputmode="numeric"></label>
-        <label>Scooter to work station (min)<input id="scWork" type="number" min="0" max="60" inputmode="numeric"></label>
+        <label>Scooter/bike to home station (min)<input id="scHome" type="number" min="0" max="60" inputmode="numeric"></label>
+        <label>Scooter/bike to work station (min)<input id="scWork" type="number" min="0" max="60" inputmode="numeric"></label>
         <label>Spare time at station (min)<input id="buf" type="number" min="0" max="15" inputmode="numeric"></label>
         <label class="chk"><input id="fut" type="checkbox"> Show future lines and stations</label>
         <label class="chk"><input id="awake" type="checkbox"><span class="ctext">Keep screen awake</span><span id="awakeNote" class="anote"></span></label>
@@ -324,7 +326,7 @@ body.mapopen{overflow:hidden}
     <p class="unote">The <b>Commute</b> tab counts down when to leave for these two. For any other trip, switch to the <b>Where to</b> tab and pick a station.</p>
     <label>Home station<select id="uHome" required></select></label>
     <label>Work station<select id="uWork" required></select></label>
-    <label>Getting to your home station<select id="uMode"><option value="walk">Walking</option><option value="scooter">Scooter</option></select></label>
+    <label>Getting to your home station<select id="uMode"><option value="walk">Walking</option><option value="scooter">Scooter/bike</option></select></label>
     <label>Minutes to get there<input id="uMin" type="number" min="0" max="60" value="8" inputmode="numeric"></label>
     <label class="chk wide"><input id="uLoc" type="checkbox"> Pick home or work station by my location (optional)</label>
     <p class="wide unote">In <b>Commute</b>, opens to whichever of your home or work stations is closer, and shows your next train once you're on the platform. In <b>Where to</b>, starts your trip from the station nearest you. Your location stays on this device and is never sent anywhere.</p>
@@ -335,7 +337,7 @@ body.mapopen{overflow:hidden}
 </div>
 
 <script>
-const ICO_WALK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4.2" r="1.7"/><path d="M12.6 7.5 10.8 14"/><path d="M8 11.5l3.6-3.6 2.4 3.3 3 1"/><path d="M10.8 14 8.3 20.5"/><path d="M10.8 14l3.4 2.6.8 4"/></svg>',ICO_SCOOT='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h8.2L18 4.5"/><path d="M16 4.5h4"/></svg>';
+const ICO_WALK='<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4.2" r="1.7"/><path d="M12.6 7.5 10.8 14"/><path d="M8 11.5l3.6-3.6 2.4 3.3 3 1"/><path d="M10.8 14 8.3 20.5"/><path d="M10.8 14l3.4 2.6.8 4"/></svg>',ICO_SCOOT=/* scooter / bike, both glyphs with a slash between */'<svg class="ico dual" viewBox="0 0 52 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h8.2L18 4.5"/><path d="M16 4.5h4"/><path d="M27.5 5 24.5 20"/><g transform="translate(28 0)"><circle cx="5" cy="16.5" r="3.5"/><circle cx="19" cy="16.5" r="3.5"/><path d="M5 16.5 8.5 9.5h6.5L19 16.5"/><path d="M8.5 9.5 11.5 16.5 15 9.5"/><path d="M7 9.5h3"/><path d="M15 9.5 14.3 7h2.5"/></g></svg>';
 {
 /* ================= EDIT ME: map layout + future stations =================
    Stations with p:1 are planned/provisional. They draw as unlit LEDs.
@@ -680,7 +682,7 @@ function clk(t){const d=new Date(t),h=d.getHours(),m=String(d.getMinutes()).padS
 const whenX=x=>x.m<=0?'now':x.m>=FAR?`at ${clk(x.t)}`:`in ${x.m} min`;
 const headX=x=>x.m<=0?'TRAIN ARRIVING NOW':x.m>=FAR?`NEXT TRAIN AT ${clk(x.t)}`:`NEXT TRAIN IN ${x.m} MIN`;
 /* Default mode per side: when the board moves to the other side of the commute (or after 4 hours, i.e. a new trip),
-   switch to that station's default. A tap on the board's Walking/Scooter button sticks until then. */
+   switch to that station's default. A tap on the board's Walking/Scooter/bike button sticks until then. */
 function applyDefMode(st){
   if(S.app!=='commute'||!st)return;
   const side=st===S.home?'home':st===S.work?'work':'';if(!side)return;
@@ -731,7 +733,7 @@ function render(){
      if(tNew||document.activeElement!==t)t.value=S.wTo&&S.wTo!==st?S.wTo:'';
      $('destClear').hidden=!(S.wTo||(pick&&pick.st===st))}}
   renderLeave(mine,groups);renderXfer(st);renderTrains();renderAlerts();
-  $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter':'Walking');$('bHome').setAttribute('aria-pressed',awayHere()?goTo==='home':S.view===S.home);$('bWork').setAttribute('aria-pressed',awayHere()?goTo==='work':S.view===S.work);
+  $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter/bike</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter or bike':'Walking');{const b=$('bMode');b.classList.remove('nolbl');if(b.scrollWidth>b.clientWidth+1)b.classList.add('nolbl')} // the icon says it if the words don't fit$('bHome').setAttribute('aria-pressed',awayHere()?goTo==='home':S.view===S.home);$('bWork').setAttribute('aria-pressed',awayHere()?goTo==='work':S.view===S.work);
 }
 function tripFor(st){
   if(!S.home||!S.work||(st!==S.home&&st!==S.work))return null;
@@ -820,8 +822,8 @@ function renderLeave(mine,groups){
   const to=SHORT[mine.dest]||mine.dest;
   if(!next)return show('NO TRAINS',`No ${mine.line} Line trains to ${to} coming up`);
   const left=next.m-need;
-  if(next.m>=FAR)return show(`LEAVE AT ${clk(next.t-need*60000)}`,`Catch the ${mine.line} Line to ${to} at ${clk(next.t)} (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'}${spare?`, ${spare} spare`:''})`);
-  show(left<=0?'GO NOW':`LEAVE IN ${left} MIN`,`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter':'walk'}${spare?`, ${spare} spare`:''})`);
+  if(next.m>=FAR)return show(`LEAVE AT ${clk(next.t-need*60000)}`,`Catch the ${mine.line} Line to ${to} at ${clk(next.t)} (${mine.walk} min ${S.mode==='scooter'?'by scooter/bike':'walk'}${spare?`, ${spare} spare`:''})`);
+  show(left<=0?'GO NOW':`LEAVE IN ${left} MIN`,`Catch the ${mine.line} Line to ${to} in ${next.m} min (${mine.walk} min ${S.mode==='scooter'?'by scooter/bike':'walk'}${spare?`, ${spare} spare`:''})`);
 }
 /* Place a train from its GPS fix: snap to a station if within a platform length, else interpolate along the segment it's on. */
 const AT_M=150;
