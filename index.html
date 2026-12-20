@@ -733,7 +733,7 @@ function render(){
      if(tNew||document.activeElement!==t)t.value=S.wTo&&S.wTo!==st?S.wTo:'';
      $('destClear').hidden=!(S.wTo||(pick&&pick.st===st))}}
   renderLeave(mine,groups);renderXfer(st);renderTrains();renderAlerts();
-  $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter/bike</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter or bike':'Walking');{const b=$('bMode');b.classList.remove('nolbl');if(b.scrollWidth>b.clientWidth+1)b.classList.add('nolbl')} // the icon says it if the words don't fit$('bHome').setAttribute('aria-pressed',awayHere()?goTo==='home':S.view===S.home);$('bWork').setAttribute('aria-pressed',awayHere()?goTo==='work':S.view===S.work);
+  $('bMode').innerHTML=S.mode==='scooter'?ICO_SCOOT+'<span class="lbl2">Scooter/bike</span>':ICO_WALK+'<span class="lbl2">Walking</span>';$('bMode').setAttribute('aria-label',S.mode==='scooter'?'Scooter or bike':'Walking');{const b=$('bMode');b.classList.remove('nolbl');if(b.scrollWidth>b.clientWidth+1)b.classList.add('nolbl')} /* the icon says it if the words don't fit */$('bHome').setAttribute('aria-pressed',awayHere()?goTo==='home':S.view===S.home);$('bWork').setAttribute('aria-pressed',awayHere()?goTo==='work':S.view===S.work);
 }
 function tripFor(st){
   if(!S.home||!S.work||(st!==S.home&&st!==S.work))return null;
