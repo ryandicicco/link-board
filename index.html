@@ -1019,18 +1019,21 @@ function locErr(e){if(e.code!==1&&lastFix)return; // keep the last good fix thro
 let watchId=null,lastFix=null;
 function gotPos(p){if(!S.autoLoc||fakeAt)return;
   const me=[p.coords.latitude,p.coords.longitude],acc=p.coords.accuracy||9999;
+  // Underground (the downtown and Capitol Hill tunnels) a phone can't get a new fix and may hand back an old one. An old fix
+  // can still say which station is nearest, but not that you're standing at it.
+  if(p.timestamp&&Date.now()-p.timestamp>45000){if(!lastFix||p.timestamp>lastFix.pt)onPos(p,true);return}
   if(acc>2000&&lastFix&&Date.now()-lastFix.t<10*60000)return; // a rough cell-tower guess (common underground) doesn't override a recent good fix
   if(lastFix&&km(me,lastFix.me)<.025&&Date.now()-lastFix.t<20000)return; // hasn't moved: skip the redraw
-  lastFix={me,t:Date.now()};onPos(p)}
+  lastFix={me,t:Date.now(),pt:p.timestamp||Date.now()};onPos(p)}
 function locWatch(){const want=S.autoLoc&&!fakeAt&&!document.hidden&&S.home&&S.work&&navigator.geolocation&&isSecureContext;
   if(want&&watchId===null)watchId=navigator.geolocation.watchPosition(gotPos,locErr,{enableHighAccuracy:true,maximumAge:10000});
   if(!want&&watchId!==null){navigator.geolocation.clearWatch(watchId);watchId=null}}
-function onPos(p){
+function onPos(p,stale){
     const me=[p.coords.latitude,p.coords.longitude],dh=S.home?km(me,GEO[S.home]):1e9,dw=S.work?km(me,GEO[S.work]):1e9;
     // Standing at a station? Within AT_KM of its center, with a fix sharp enough to trust.
     let near=null,nd=1e9;for(const n of new Set(Object.values(STOPS)))if(GEO[n]){const d=km(me,GEO[n]);if(d<nd){nd=d;near=n}}
     // Underground the phone's fix is often only good to a few hundred metres, so allow that; a train between stations is still too far.
-    const acc=p.coords.accuracy||999,here=nd<=AT_KM&&acc<=600?near:null;
+    const acc=p.coords.accuracy||999,here=!stale&&nd<=AT_KM&&acc<=600?near:null;
     gpsInfo={acc:Math.round(acc),d:Math.round(nd*1000),n:near};
     locBad=false;atSt=here;nearSt=near;
     if(WHERE()){locNote(atSt?`at ${SHORT[atSt]||atSt}`:`nearest: ${SHORT[near]||near}`);
@@ -1056,7 +1059,10 @@ $('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();lastFix=null;if(S.au
 document.addEventListener('visibilitychange',()=>{document.hidden?locWatch():locPick()});
 /* Backup to watchPosition, which some phones (iOS web views especially) let go quiet for minutes at a time:
    ask directly every 15 s in Where to or while at a station (so riding along switches stations by itself), otherwise every minute */
-let locTick=0;setInterval(()=>{locTick++;if(!document.hidden&&(WHERE()||atSt||locTick%4===0))locPick()},15000);
+let locTick=0;setInterval(()=>{locTick++;
+  // no fresh fix for 90 s (riding through a tunnel): you've probably left the station, so drop the HERE tag; the nearest station stays
+  if(atSt&&!fakeAt&&lastFix&&Date.now()-lastFix.pt>90000){atSt=null;render()}
+  if(!document.hidden&&(WHERE()||atSt||locTick%4===0))locPick()},15000);
 locPick();
 addEventListener('pointerdown',()=>{if(S.awake&&!wakeLockObj)wake()});
 wake();
