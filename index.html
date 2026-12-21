@@ -89,7 +89,7 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(
 .sig{display:block;width:.62em;height:.62em;margin-left:.4em;flex:none;overflow:visible}
 .sig circle{fill:currentColor;stroke:none}.sig path{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
 .sig.ok{color:#34d058;filter:drop-shadow(0 0 3px rgba(52,208,88,.55))}.sig.late{color:#ff453a;filter:drop-shadow(0 0 3px rgba(255,69,58,.55))}
-.sig path{animation:sigp 6s ease-in-out var(--sd,0s) infinite}
+.sig path{animation:sigp 6s ease-in-out var(--sd,0s) infinite}.sig .a2{animation-delay:calc(var(--sd,0s) + 1s)} /* outer arc trails the middle one by 1 s, so it ripples outward */
 @keyframes sigp{0%,100%{opacity:1}50%{opacity:.15}} /* slow breathing pulse: both arcs fade out and back in together over 6 s */
 @media (prefers-reduced-motion:reduce){.sig path{animation:none}}
 .leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
