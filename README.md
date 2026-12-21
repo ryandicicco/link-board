@@ -8,7 +8,7 @@ A live departure board for the Sound Transit Link light rail, styled like an LED
 
 ## Features
 
-- **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted with the soonest train on top. When the next train is an hour or more away (overnight, before the first train), the board shows its scheduled time instead, like `5:04 AM`, and the leave-by panel shows a specific time of when to leave.
+- **Next two trains per direction** at any station, like the signs on the platform (`1 Federal Way DT 3, 14`). Rows are sorted with the soonest train on top. A small signal icon after the times shows the trains are tracked live: green when they're on time, red when one is 3 or more minutes late, and no icon when the board only has the schedule (those times show dim). When the next train is an hour or more away (overnight, before the first train), the board shows its scheduled time instead, like `5:04 AM`, and the leave-by panel shows a specific time of when to leave.
 - **Leave-by time** for your commute. Set a home and work station plus how long it takes you to get there (walking or by scooter/bike), and it tells you when to head out (LEAVE IN # MIN) or says GO NOW. It also builds in spare minutes at the station (2 by default, adjustable in Settings), so you're not sprinting to catch the train only to see it leave as you get there.
 - **Two tabs: Commute** and **Where to**. The board remembers which one you were on.
   - **Commute**
