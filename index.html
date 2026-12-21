@@ -85,7 +85,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(
 .row.mine{box-shadow:inset 4px 0 0 var(--amber);margin-left:-14px;padding-left:14px}
 .row.pickable{cursor:pointer}.row.pickable:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .row .sched{opacity:.55}
-.row .m{display:inline-flex;align-items:center;justify-content:flex-end}
+.row .m{display:flex;flex-direction:column;align-items:flex-end}.row .mt{display:inline-flex;align-items:center}
+.row .dl{font-size:.42em;color:#ff453a;margin-top:.25em;margin-right:.2em;text-shadow:0 0 6px rgba(255,69,58,.5)} /* red DELAYS under the times, like Apple Maps */
 .sig{display:block;width:.62em;height:.62em;margin-left:.4em;flex:none;overflow:visible}
 .sig circle{fill:currentColor;stroke:none}.sig path{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
 .sig.ok{color:#34d058;filter:drop-shadow(0 0 3px rgba(52,208,88,.55))}.sig.late{color:#ff453a;filter:drop-shadow(0 0 3px rgba(255,69,58,.55))}
@@ -727,7 +728,7 @@ function render(){
       const dr=WHERE()&&S.wTo&&S.wTo!==st?routeFor(st,S.wTo):null;
       const gd=goDest(),gr=gd?routeFor(st,gd):null;const isMine=gr?gr.first.some(o=>o.line+'|'+o.head===k):WHERE()?(dr?dr.first.some(o=>o.line+'|'+o.head===k):!!(pick&&pick.st===st&&pick.k===k)):mine&&line===mine.line&&head===mine.head;
       const ms=g.map(x=>`<span class="${x.live?'':'sched'}">${ledText(x.m<=0?'Now':x.m>=FAR?clk(x.t):x.m)}</span>`).join(ledText(',')+' ');
-      return `<div class="row l${line}${isMine?' mine':''}${WHERE()?' pickable':''}" data-k="${esc(k)}"${WHERE()?` role="button" tabindex="0" aria-pressed="${!!isMine}"`:''}><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m"><span>${ms}</span>${sig(g)}</span></div>`;
+      return `<div class="row l${line}${isMine?' mine':''}${WHERE()?' pickable':''}" data-k="${esc(k)}"${WHERE()?` role="button" tabindex="0" aria-pressed="${!!isMine}"`:''}><span class="bul b${line}" role="img" aria-label="${line} Line"><svg viewBox="0 0 20 20" aria-hidden="true"><text x="10" y="16.5" text-anchor="middle">${line}</text></svg></span><span class="d" aria-label="${esc(SHORT[head]||head)}">${ledText(SHORT[head]||head)}</span><span class="m"><span class="mt"><span>${ms}</span>${sig(g)}</span>${g.some(x=>x.live&&x.late>=LATE)?`<span class="dl">${ledText('DELAYS')}</span>`:''}</span></div>`;
     }).join(''):`<div class="row"><span></span><span class="d">${ledText('NO SERVICE')}</span><span></span></div>`;
   $('status').innerHTML=esc(err?`No signal (${err}). Retrying${backoff>1?' slower':''}…${err==='rate limited'&&S.key==='TEST'?' The shared TEST key is busy; a personal key fixes this.':''}`:lastOk?`Live · updated ${new Date(lastOk).toLocaleTimeString(S.h12?'en-US':'en-GB',{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:S.h12})} · dim = scheduled`:'Connecting to Sound Transit…')+(S.autoLoc&&locBad&&!fakeAt?` · <span class="locwarn">${WARN}Location unknown</span>`:'')+(fakeAt?` · <span class="locwarn">TEST: at ${esc(SHORT[fakeAt]||fakeAt)}</span>`:TEST&&gpsInfo&&S.autoLoc?` · <span class="locwarn">TEST: GPS ±${gpsInfo.acc} m, ${gpsInfo.d} m from ${esc(SHORT[gpsInfo.n]||gpsInfo.n)}</span>`:'');
   {const w=WHERE();$('tCommute').setAttribute('aria-selected',!w);$('tWhere').setAttribute('aria-selected',w);
