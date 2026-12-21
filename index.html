@@ -85,8 +85,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(
 .row.mine{box-shadow:inset 4px 0 0 var(--amber);margin-left:-14px;padding-left:14px}
 .row.pickable{cursor:pointer}.row.pickable:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .row .sched{opacity:.55}
-.row .m{display:flex;flex-direction:column;align-items:flex-end}.row .mt{display:inline-flex;align-items:center}
-.row .dl{font-size:.42em;color:#ff453a;margin-top:.25em;margin-right:.2em;text-shadow:0 0 6px rgba(255,69,58,.5)} /* red DELAYS under the times, like Apple Maps */
+.row .m{display:flex;flex-direction:column;align-items:flex-end;position:relative}.row .mt{display:inline-flex;align-items:center}
+.row .dl{font-size:.42em;color:#ff453a;position:absolute;top:100%;right:.2em;margin-top:.1em;white-space:nowrap;text-shadow:0 0 6px rgba(255,69,58,.5)} /* red DELAYS under the times, like Apple Maps */
 .sig{display:block;width:.62em;height:.62em;margin-left:.4em;flex:none;overflow:visible}
 .sig circle{fill:currentColor;stroke:none}.sig path{fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round}
 .sig.ok{color:#34d058;filter:drop-shadow(0 0 3px rgba(52,208,88,.55))}.sig.late{color:#ff453a;filter:drop-shadow(0 0 3px rgba(255,69,58,.55))}
@@ -97,7 +97,8 @@ body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(
 @media (prefers-reduced-motion:reduce){.sig path{animation:none}}
 .leave{font-size:clamp(20px,2.6vw,26px);color:var(--amber);line-height:1.45}
 .leave b{font-size:1.5em;display:block;color:var(--amber2);margin-bottom:.25em}
-.leave.long{font-size:clamp(16px,2.1vw,21px)}.leave.long b{font-size:1.86em} /* long directions: smaller body text, same-size heading */
+.leave.long{font-size:clamp(16px,2.1vw,21px)}
+@media(min-width:821px){.leave{height:calc(clamp(20px,2.6vw,26px)*6.9);overflow:hidden}} /* fixed: room for the headline and 3 lines; longer text shrinks to fit (see show()) */.leave.long b{font-size:1.86em} /* long directions: smaller body text, same-size heading */
 @media(max-width:600px){.leave{font-size:16px}.leave b{font-size:1.4em}.leave.long{font-size:14.5px}.leave.long b{font-size:1.545em}}
 .status{font:600 12px Overpass,sans-serif;color:#8aa0b8;text-shadow:none;margin-top:8px}
 /* Connections at this station, like the displays on board: Link lines, then other services */
@@ -824,7 +825,9 @@ $('rows').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.ta
 function renderLeave(mine,groups){
   const el=$('leave');
   // The LED words are drawn as pictures, so give the panel a plain-text label for screen readers.
-  const show=(head,sub,html)=>{el.setAttribute('aria-label',head?`${head}. ${sub}`:sub);el.classList.toggle('long',String(sub).length>95);el.innerHTML=html||`<b>${ledText(head)}</b>${ledText(sub)}`};
+  const show=(head,sub,html)=>{el.setAttribute('aria-label',head?`${head}. ${sub}`:sub);const big=innerWidth>820;el.classList.toggle('long',!big&&String(sub).length>95);el.innerHTML=html||`<b>${ledText(head)}</b>${ledText(sub)}`;
+    /* iPad and desktop: the box has a fixed height, and long text shrinks to fit it, so the board (and the map) never change size */
+    el.style.fontSize='';if(big){let f=parseFloat(getComputedStyle(el).fontSize);while(el.scrollHeight>el.clientHeight+1&&f>12){f-=.5;el.style.fontSize=f+'px'}}};
   if(WHERE())return renderWhere(groups,show);
   if(atHere()&&mine)return renderPlatform(mine,groups,show);
   if(awayHere()){const gd=goDest(),here=SHORT[S.view]||S.view;
@@ -1132,7 +1135,9 @@ addEventListener('resize',fit);fit();
  for(const l of document.querySelectorAll('.alist')){l.addEventListener('scroll',()=>more(l),{passive:true});new ResizeObserver(()=>more(l)).observe(l)}
  new MutationObserver(()=>document.querySelectorAll('.alist').forEach(more)).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden']})}
 visualViewport?.addEventListener('resize',fit);addEventListener('pageshow',fit);setTimeout(fit,400);setTimeout(fit,1500); // the app's web view can settle its size after first layout
-new ResizeObserver(fit).observe(BOARD);
+// Refit on window changes (above). Content changes only refit if the board would spill off the screen: refitting on every
+// change made text that wraps differently at the new width bounce back and forth, and the map grew and shrank with it.
+new ResizeObserver(()=>{if(innerWidth>820&&BOARD.offsetHeight*(zoomNow||1)>innerHeight-46)fit()}).observe(BOARD);
 }
 </script>
 </body>
