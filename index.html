@@ -1008,7 +1008,7 @@ function locPick(){
   if(!S.autoLoc){locWatch();locNote('');locBad=false;if(atSt){atSt=null;nearSt=null;pick=null;render()}return}
   if(!S.home||!S.work){locNote('set Home and Work first');return}
   if(!navigator.geolocation||!isSecureContext){locNote(location.protocol==='file:'?'works on the web link, not a local file':'not supported here');return}
-  navigator.geolocation.getCurrentPosition(gotPos,locErr,{enableHighAccuracy:true,maximumAge:15000,timeout:15000});
+  navigator.geolocation.getCurrentPosition(gotPos,locErr,{enableHighAccuracy:true,maximumAge:5000,timeout:12000});
   locWatch();
 }
 function locErr(e){if(e.code!==1&&lastFix)return; // keep the last good fix through a brief dropout (tunnels, underground stations)
@@ -1054,7 +1054,9 @@ function toast(msg){let t=$('toast');if(!t){t=document.createElement('div');t.id
   t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2600)}
 $('autoLoc').onchange=e=>{S.autoLoc=e.target.checked;save();lastFix=null;if(S.autoLoc)manualAt=0;else{atSt=null;nearSt=null;pick=null;render()}locPick();locWatch()};
 document.addEventListener('visibilitychange',()=>{document.hidden?locWatch():locPick()});
-let locTick=0;setInterval(()=>{locTick++;if(!document.hidden&&(atSt||locTick%3===0))locPick()},60000); // every minute while at a station, otherwise every 3
+/* Backup to watchPosition, which some phones (iOS web views especially) let go quiet for minutes at a time:
+   ask directly every 15 s in Where to or while at a station (so riding along switches stations by itself), otherwise every minute */
+let locTick=0;setInterval(()=>{locTick++;if(!document.hidden&&(WHERE()||atSt||locTick%4===0))locPick()},15000);
 locPick();
 addEventListener('pointerdown',()=>{if(S.awake&&!wakeLockObj)wake()});
 wake();

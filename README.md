@@ -83,7 +83,7 @@ None of it is uploaded, synced, or sent to me or anyone else. That's also why ea
 
 "Pick home or work station by my location" is off by default unless you turn it on, and your browser only asks for location permission once you do. Here's all it does with it:
 
-1. Asks your browser for your location when you open the app, and it refreshes every few minutes while it's open (every minute while you're at a station). It asks for a precise fix, since it needs to tell whether you're actually at a station or just nearby.
+1. Asks your browser for your location when you open the app, and keeps following it while the board is on screen: it checks at least every 15 seconds in Where to or while you're at a station (so it switches stations by itself as you ride), and every minute otherwise. It stops as soon as the board is hidden. It asks for a precise fix, since it needs to tell whether you're actually at a station or just nearby.
 2. Measures the distance from you to the stations, using the station coordinates already built into the page.
 3. In Commute mode, it shows whichever of your home and work stations is closer, and if you're within about 250 m of it, switches to your next train. In Where to, it uses the nearest station as your starting point.
 
