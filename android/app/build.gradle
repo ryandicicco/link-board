@@ -1,0 +1,41 @@
+plugins { id "com.android.application" }
+
+// Signing for release builds comes from android/keystore.properties, which is NOT in the repo (see android/README.md).
+// Without it you get a debug-signed APK, which installs fine but can't be updated over a copy signed with a different key.
+def ksFile = rootProject.file("keystore.properties")
+def ks = new Properties(); if (ksFile.exists()) ksFile.withInputStream { ks.load(it) }
+
+android {
+    namespace "com.linkboard.app"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.linkboard.app"
+        minSdk 26
+        targetSdk 35
+        // Bump both, and "build" in /android-version.json, whenever the code in this folder changes.
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        if (ksFile.exists()) {
+            release {
+                storeFile rootProject.file(ks["storeFile"])
+                storePassword ks["storePassword"]
+                keyAlias ks["keyAlias"]
+                keyPassword ks["keyPassword"]
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation "androidx.swiperefreshlayout:swiperefreshlayout:1.1.0"
+}

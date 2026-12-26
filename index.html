@@ -985,8 +985,9 @@ $('fut').checked=!!S.future;
 /* Keep screen awake (Screen Wake Lock API). Browsers drop the lock when the tab is hidden, so it is taken again on return. */
 let wakeLockObj=null;
 const awakeNote=t=>{$('awakeNote').textContent=t?`(${t})`:''};
-/* Inside the iOS app (ios/ folder), the app keeps the screen on natively, which is more reliable than the Wake Lock API there. */
-const NATIVE=window.webkit?.messageHandlers?.linkboard;
+/* Inside the iOS app (ios/ folder) or the Android app (android/ folder), the app keeps the screen on natively,
+   which is more reliable than the Wake Lock API there. Both take the same {awake} message. */
+const NATIVE=window.webkit?.messageHandlers?.linkboard||(window.LinkBoardAndroid&&{postMessage:m=>LinkBoardAndroid.postMessage(JSON.stringify(m))});
 async function wake(){
   if(NATIVE){NATIVE.postMessage({awake:!!S.awake});awakeNote(S.awake?'on':'');return}
   if(!S.awake){awakeNote('');return}
