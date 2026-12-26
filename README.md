@@ -26,13 +26,13 @@ A live departure board for the Sound Transit Link light rail, styled like an LED
 
 ## Setup
 
-1. Open the live link above. For iPhone/iPad (Safari), Tap **Share > Add to Home Screen** to get it as a full-screen app. For Android (Google Chrome), Tap More <img width="16" height="16" alt="More" src="https://github.com/user-attachments/assets/6e1cea2c-4ef7-44e7-89c5-45c84245e77b" /> > Install and create shortcut <img width="16" height="16" alt="Install and create shortcut" src="https://github.com/user-attachments/assets/7cd46ab3-5bee-4969-b272-f43841977007" /> > Create shortcut.
+1. Open the live link above. For iPhone/iPad (Safari), Tap **Share > Add to Home Screen** to get it as a full-screen app. For Android (Google Chrome), Tap **More** <img width="16" height="16" alt="More" src="https://github.com/user-attachments/assets/6e1cea2c-4ef7-44e7-89c5-45c84245e77b" /> > **Install and create shortcut** <img width="16" height="16" alt="Install and create shortcut" src="https://github.com/user-attachments/assets/7cd46ab3-5bee-4969-b272-f43841977007" /> > **Create shortcut**.
 
 
 2. If you already have a OneBusAway API key, tap the **gear** button to open Settings and paste it in the API Key box. It also works with the public `TEST` key, but that one is shared by everyone and gets heavily rate limited. You can request a free personal OneBusAway API key from Sound Transit by emailing oba_api_key@soundtransit.org, include your name, and acknowledge that you've read and agreed to the [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
 3. The first time you open the app, a setup card asks for your home and work stations and how long it takes you to get to the station. Nothing is preset, so no one else's commute is built into the page. You can change all of this later in Settings.
 
-Your key and settings are saved in your own browser only. They are never part of this repo, so it's safe for the code to be public. You will need to paste the key and adjust any other settings once on each device or browser you use.
+Your key and settings are saved in your own browser only. They are never part of this repo, so it's safe for the code to be public. As such, you will need to paste the key and adjust any other settings once on each device or browser you use.
 
 ## Settings
 
@@ -44,20 +44,20 @@ Your key and settings are saved in your own browser only. They are never part of
 | Spare time at station | Extra minutes the leave-by time keeps in hand once you get to the station (2 by default, 0 to 15) |
 | Show future lines and stations | Shows future planned stations and lines on the map. Off by default |
 | Keep screen awake | Stops the screen from dimming or sleeping while the board is open. This works on the live app (not a local file) in Chrome and Safari, including Add to Home Screen on iPad |
-| Pick home or work station by my location (optional) | Off by default. When on, Commute opens to whichever of your home and work stations is closer and switches to your next train when you're on the platform, and Where to starts from the station nearest you. Your location is only compared to the station coordinates on your device and is never sent anywhere. Tapping Home or Work yourself overrides it for 20 minutes. See [Privacy](#privacy). |
+| Pick home or work station by my location (optional) | Off by default. When on, **Commute** opens to whichever of your home and work stations is closer and switches to your next train when you're at the station, and **Where to** starts from the station nearest you. Your location is only compared to the station coordinates on your device and is never sent anywhere. Tapping Home or Work yourself overrides it for 20 minutes. See [Privacy](#privacy). |
 | Clock | 12-hour or 24-hour |
 | Frame | Light oak, maple, walnut, slate, black, cherry, navy, forest green or white, for the board and the pop-ups |
 | LED text | Line colors (green 1 Line, blue 2 Line), or all amber, white, red, green, yellow or cyan |
-| Highlight | Color of the leave-by text and the "you're here" marks: amber, yellow, red, white, green, cyan or pink. Line bullets and the map's train lights always keep the official colors |
-| OneBusAway API key | Your personal key. With a personal key the board refreshes every 15 seconds instead of every 30 |
+| Highlight | Color of the leave-by text and the "you're here" marks: amber, yellow, red, white, green, cyan or pink. Line bullets and the map's train lights always keep the official colors. |
+| OneBusAway API key | Your personal key. With a personal key, the board refreshes every 15 seconds instead of every 30. |
 
-At the bottom of Settings, **Run setup again** reopens the setup card with your current choices, and **Reset everything** clears all saved settings on that device (API key included) and starts over like a new visitor. As such, reset needs a second tap to confirm.
+At the bottom of **Settings**, **Run setup again** reopens the setup card with your current choices, and **Reset everything** clears all saved settings on that device (API key included) and starts over like a new visitor. As such, reset needs a second tap to confirm.
 
 You can also tap any station on the map to see its next departures.
 
 ## Test mode
 
-Tap the clock five times in quick succession (no more than about half a second between taps) (or add `?test` to the end of the URL) to get a hidden **Test: pretend I'm at** dropdown in Settings. The five taps work from a home-screen web app too, and test mode stays on until you tap the clock five times again. Pick any station and the board acts as if you're already there, so you can try the station view and the nearest-station start of Where to from anywhere. This doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're simulating, and the pretend station resets when you close the tab or app.
+Tap the clock five times in quick succession (no more than about half a second between taps) (or add `?test` to the end of the URL) to get a hidden **Test: pretend I'm at** dropdown in Settings. The five taps work from a home-screen web app too, and test mode stays on until you tap the clock five times again. Pick any station and the board acts as if you're already there, so you can try the station view and the nearest-station start of Where to from anywhere. This doesn't use your real location or need location permission. A small `TEST: at ...` tag shows in the status line while you're simulating, and the pretend station resets when you close the tab or app. If you have location turned on, it will also show how accurate the current GPS signal is (so an underground station will reflect this in a lower accuracy) and how close you are to the closest station.
 
 ## iPhone app
 
@@ -83,7 +83,7 @@ None of it is uploaded, synced, or sent to me or anyone else. That's also why ea
 
 "Pick home or work station by my location" is off by default unless you turn it on, and your browser only asks for location permission once you do. Here's all it does with it:
 
-1. Asks your browser for your location when you open the app, and keeps following it while the board is on screen: it checks at least every 15 seconds in Where to or while you're at a station (so it switches stations by itself as you ride), and every minute otherwise. It stops as soon as the board is hidden. It asks for a precise fix, since it needs to tell whether you're actually at a station or just nearby.
+1. Asks your browser for your location when you open the app, and keeps following it while the board is on screen: it checks at least every 15 seconds in Where to or while you're at a station (so it switches stations by itself as you ride if you just want to watch), and every minute otherwise. It stops as soon as the board is hidden. It asks for a precise fix, since it needs to tell whether you're actually at a station or just nearby.
 2. Measures the distance from you to the stations, using the station coordinates already built into the page.
 3. In Commute mode, it shows whichever of your home and work stations is closer, and if you're within about 250 m of it, switches to your next train. In Where to, it uses the nearest station as your starting point.
 
