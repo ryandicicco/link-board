@@ -1,6 +1,6 @@
 # Link Board for Android
 
-A small Android app that shows the live board full screen, like the [iPhone app](../ios/README.md). It's a thin shell around the website, so any change pushed to the board shows up in the app on its own. Unlike the iPhone app, a sideloaded Android app never expires, so you install it once.
+A small Android app that shows the live board full screen, like the [iPhone app](../ios/README.md). It's a thin shell around the website, so any change pushed to the board shows up in the app on its own. Unlike the iPhone app, a sideloaded Android app never expires, so you only have to install it once.
 
 What the app adds over a Chrome shortcut:
 
@@ -17,7 +17,7 @@ Needs Android 8.0 or newer.
 
 1. On your phone or tablet, download **[LinkBoard.apk](https://ryandicicco.github.io/link-board/android/LinkBoard.apk)**.
 2. Open the downloaded file (from the notification, or Files > Downloads).
-3. The first time, Android asks whether your browser or Files app can install unknown apps. Tap **Settings**, turn on **Allow from this source**, then go back and tap **Install**. You can turn that setting back off afterwards.
+3. The first time, Android asks whether your browser or Files app can install unknown apps. Tap **Settings**, turn on **Allow from this source**, then go back and tap **Install**. You can turn this setting back off later.
 4. If Google Play Protect warns that it doesn't recognize the app, tap **More details** > **Install anyway**. That warning shows for any app that isn't from the Play Store.
 5. Open **Link Board** from your app drawer, then follow the board's own setup (API key, home and work stations), same as on the web.
 
