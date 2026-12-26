@@ -26,8 +26,24 @@ The icon, the location permission text and iOS 17 as the minimum are already set
 ## Keeping it running
 
 - **Board changes** (anything in `index.html`): nothing to do. The app loads the live site and refreshes when you come back to it after 5 minutes, or when you pull down.
-- **Every 7 days:** a free Apple account signs apps for 7 days, then they stop opening. The app shows a **Reinstall soon** banner 2 days before. Plug in your phone, open the project, press Run. Your settings stay, since they live in the app's storage.
+- **Every 7 days:** a free Apple account signs apps for 7 days, then they stop opening. The app shows a **Reinstall soon** banner 2 days before. Plug in your phone, open the project, press Run. Or let your Mac do it for you (below). Your settings stay, since they live in the app's storage.
 - **App code changes** (the Swift files here): the app shows an **App update available** banner. Pull the repo and press Run.
+
+### Never reinstall by hand (optional)
+
+Your Mac can do the weekly reinstall for you. [`auto-refresh/`](auto-refresh/) has a script that checks every 6 hours, and when an install has less than 3 days left, rebuilds the app with a fresh 7-day signature and puts it back on your phone or iPad. You'd basically never see it expire.
+
+1. Install the app once from Xcode as above, on each device you want covered.
+2. On each device, open Xcode > Window > Devices and Simulators, pick the device and tick **Connect via network**, so the Mac can reach it over Wi-Fi.
+3. In Terminal, from the repo folder, run:
+   ```
+   ios/auto-refresh/install.sh
+   ```
+   That signs up every iPhone and iPad paired with the Mac. To pick specific ones, add their IDs after it (`xcrun devicectl list devices` lists them).
+
+What it needs: the Mac awake at some point every few days (a closed, sleeping Mac catches up when it wakes), and each device on the same Wi-Fi or plugged in when a check runs. A locked device is fine. If a device is away, the script skips it and tries again at the next check.
+
+To see what it did: `~/Library/Application Support/LinkBoardRefresh/refresh.log`. To turn it off: `ios/auto-refresh/install.sh --remove`. Your device IDs stay in that folder on your Mac, not in the repo.
 
 With a paid Apple Developer account ($99 a year), installs last a year instead of 7 days, and the same app can go out through TestFlight.
 
