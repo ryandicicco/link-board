@@ -41,8 +41,10 @@ function compose(s){
   px=new Array(W*H).fill(null);
   if(!s.on){text(64-(tw('OFF')>>1),60,'OFF',C.dim);return}
   const name=(SHORT[s.station]||s.station).toUpperCase();
-  const now=new Date(),h=now.getHours()%12||12,clock=h+(now.getSeconds()%2?':':' ')+String(now.getMinutes()).padStart(2,'0');
+  const now=new Date(),h=now.getHours()%12||12,mm=String(now.getMinutes()).padStart(2,'0'),clock=h+':'+mm;
   const cx=W-1-tw(clock); text(1,1,name,C.w,false,cx-3); text(W-1,1,clock,C.clock,true);
+  // blink the colon by switching its LEDs off, so the hour never shifts
+  if(now.getSeconds()%2===0){const x0=W-1-tw(':'+mm);for(let x=x0;x<x0+G[':'][0];x++)for(let yy=1;yy<9;yy++)set(x,yy,null)}
   hline(10,C.grey); let y=13;
   if(!s.rows.length){text(1,y,'No trains soon',C.dim);y+=10}
   for(const r of s.rows.slice(0,4)){
