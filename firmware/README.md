@@ -5,14 +5,16 @@ Code for the LED version of the board, built on an [Adafruit Matrix Portal S3](h
 | Sketch | What it does | Needs |
 | --- | --- | --- |
 | [`hello_board`](hello_board/) | Checks that the board, cable and setup work: the little RGB LED cycles 1 Line green, 2 Line blue and amber, and the UP/DOWN buttons print to the Serial Monitor | Just the board |
-| [`next_trains`](next_trains/) | Joins Wi-Fi, gets the next trains at one station from OneBusAway every 30 seconds, and prints them like the web board (`2 Line to Downtown Redmond: 4, 17 min (live)`). The LED shows the next train's line color and blinks amber when it's 2 min out. UP refreshes right away | The board, your Wi-Fi, a OneBusAway API key |
-| [`desk_light`](desk_light/) | The board as a stand-in for the finished display. UP / DOWN pick any of the 39 stations (remembered after a restart), the LED shows the next train like above, and it shows up in **Apple Home** as a dimmable light called Link Board: on/off and brightness from the Home app, Siri or automations, or the BOOT button, kept in sync both ways. It stops asking for train times while it's off. It also serves a **virtual panel** at http://linkboard.local that draws what the 128x128 LED panels will show, live, with buttons to change station and turn it on or off | Same as `next_trains`, plus a HomePod or other Apple home hub. Build with `PartitionScheme=matter_8MB` (below) |
+| [`next_trains`](next_trains/) | Joins Wi-Fi, gets the next trains at one station from OneBusAway every 30 seconds, and prints them like the web board (`2 Line to Downtown Redmond: 4, 17 min (live)`). The LED shows the next train's line color and blinks amber when it's 2 min out. UP refreshes right away | The board, your Wi-Fi network credentials, and a OneBusAway API key (use `TEST` if you don't have one) |
+| [`desk_light`](desk_light/) | The board as a stand-in for the finished display. UP / DOWN pick any of the 39 stations (remembered after a restart), the LED shows the next train like above, and it shows up in **Apple Home** as a dimmable light called Link Board: on/off and brightness from the Home app, Siri or automations, or the BOOT button, kept in sync both ways. It stops asking for train times while it's off. It also serves a **virtual panel** at http://linkboard.local that draws what the 128x128 LED panels will show, live, with buttons to change station and turn it on or off | Same as `next_trains`, plus an Apple home hub*. Build with `PartitionScheme=matter_8MB` (below) |
 
 Coming next: drawing the departures on the four 64x64 LED panels, the LED strip map, a settings page at `linkboard.local`, and Apple Home (Matter) control.
 
+*Supported devices for use as a home hub include: Apple TV (4th gen or newer), HomePod, HomePod mini, and HomeView. As of September 2025, alongside the release of iPadOS 26, iPads are no longer supported as home hubs.
+
 ## Setup (Mac)
 
-1. Install the Arduino command-line tools and the ESP32 board support:
+1. Install the Arduino command-line tools and the ESP32 board support (with [Homebrew](https://brew.sh/)):
    ```
    brew install arduino-cli
    arduino-cli config init
