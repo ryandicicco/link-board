@@ -35,6 +35,7 @@ WebServer server(80);       // the virtual panel page and its data
 struct Train { char line; char head[40]; long mins; bool live; };
 Train trains[40];
 int nTrains = 0;
+struct Row { char line; const char *head; long t[2]; int n; bool live; };  // one line and direction, next two trains
 
 char lineFor(const char *routeId) {
   if (strcmp(routeId, "40_100479") == 0) return '1';
@@ -91,7 +92,6 @@ bool fetchStop(const char *stop) {
 }
 
 // One row per line and direction, with its next two trains (like the board)
-struct Row { char line; const char *head; long t[2]; int n; bool live; };
 int groupRows(Row *rows, int maxRows) {
   int n = 0;
   bool shown[40] = {false};
