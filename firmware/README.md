@@ -6,6 +6,7 @@ Code for the LED version of the board, built on an [Adafruit Matrix Portal S3](h
 | --- | --- | --- |
 | [`hello_board`](hello_board/) | Checks that the board, cable and setup work: the little RGB LED cycles 1 Line green, 2 Line blue and amber, and the UP/DOWN buttons print to the Serial Monitor | Just the board |
 | [`next_trains`](next_trains/) | Joins Wi-Fi, gets the next trains at one station from OneBusAway every 30 seconds, and prints them like the web board (`2 Line to Downtown Redmond: 4, 17 min (live)`). The LED shows the next train's line color and blinks amber when it's 2 min out. UP refreshes right away | The board, your Wi-Fi, a OneBusAway API key |
+| [`desk_light`](desk_light/) | The board as a stand-in for the finished display. UP / DOWN pick any of the 39 stations (remembered after a restart), the LED shows the next train like above, and it shows up in **Apple Home** as a dimmable light called Link Board: on/off and brightness from the Home app, Siri or automations, or the BOOT button, kept in sync both ways. It stops asking for train times while it's off | Same as `next_trains`, plus a HomePod or other Apple home hub. Build with `PartitionScheme=matter_8MB` (below) |
 
 Coming next: drawing the departures on the four 64x64 LED panels, the LED strip map, a settings page at `linkboard.local`, and Apple Home (Matter) control.
 
@@ -29,6 +30,8 @@ Coming next: drawing the departures on the four 64x64 LED panels, the LED strip 
    arduino-cli upload -p /dev/cu.usbmodem1101 --fqbn esp32:esp32:adafruit_matrixportal_esp32s3 next_trains
    arduino-cli monitor -p /dev/cu.usbmodem1101 -c baudrate=115200
    ```
+
+For `desk_light`, add the bigger memory layout Apple Home needs: `--fqbn esp32:esp32:adafruit_matrixportal_esp32s3:PartitionScheme=matter_8MB`. To add it to Apple Home: Home app > + > Add Accessory > More options, or scan the QR code / type the setup code it prints to the Serial Monitor. It's not certified, so Home asks you to confirm; tap Add Anyway. Hold BOOT for 5 seconds to remove it from Home.
 
 To watch a different station, change `STATION` and `STOP_IDS` at the top of `next_trains.ino`. Each station has two stop IDs, one per direction; they're all in the `STOPS` table near the top of [`index.html`](../index.html).
 
