@@ -136,6 +136,8 @@ The plan is to turn this into a physical display board with an Adafruit Matrix P
 
 Update (19 Dec 2026): All the necessary parts have now either been ordered or will be ordered soon, and planning out the first prototype has started. I will add pictures in here once I have started assembling the board.
 
+Update (30 Dec 2026): The Matrix Portal arrived and is already pulling live train times over Wi-Fi. The code for the physical board lives in [`firmware/`](firmware/README.md).
+
 ## Notes/Legal (the boring stuff)
 
 Not affiliated with or endorsed by Sound Transit, or by any other company named here. Line names, colors and bullet icons belong to Sound Transit and are used here for a personal, non-commercial project. The Amtrak and Greyhound logos are only used to show where those connections are. Station maps are provided by GoodMaps, and transit data comes from OneBusAway under Sound Transit's [Transit Data Terms of Use](https://www.soundtransit.org/help-contacts/business-information/open-transit-data-otd/transit-data-terms-use).
