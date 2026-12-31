@@ -5,6 +5,8 @@
 //  - the board shows up in Apple Home as a dimmable light called "Link Board": on/off and brightness work from the
 //    Home app, Siri and automations, and from the board itself (BOOT button), and both sides stay in sync
 //  - while it's off, the board stops asking for train times
+//  - a "virtual panel" page at http://linkboard.local draws what the LED panels will show, from the board's live state,
+//    with buttons to change station and turn it on/off
 // BOOT button: click to turn on/off. Hold for 5+ seconds to remove it from Apple Home (then it can be added again).
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -15,6 +17,9 @@
 #include <Preferences.h>
 #include "secrets.h"
 #include "stations.h"
+#include <WebServer.h>
+#include <ESPmDNS.h>
+#include "panel_html.h"
 
 const uint32_t REFRESH_MS = 30000;
 Adafruit_NeoPixel px(1, PIN_NEOPIXEL, NEO_GRB + NEO_KHZ800);
@@ -25,6 +30,7 @@ int st = 0;                  // current station
 bool lightOn = true;
 uint8_t level = 128;         // brightness, 0-255 like Matter
 uint32_t lastFetch = 0;
+WebServer server(80);       // the virtual panel page and its data
 
 struct Train { char line; char head[40]; long mins; bool live; };
 Train trains[40];
@@ -84,6 +90,24 @@ bool fetchStop(const char *stop) {
   return true;
 }
 
+// One row per line and direction, with its next two trains (like the board)
+struct Row { char line; const char *head; long t[2]; int n; bool live; };
+int groupRows(Row *rows, int maxRows) {
+  int n = 0;
+  bool shown[40] = {false};
+  for (int i = 0; i < nTrains && n < maxRows; i++) {
+    if (shown[i]) continue;
+    Row &r = rows[n++];
+    r.line = trains[i].line; r.head = trains[i].head; r.t[0] = trains[i].mins; r.n = 1; r.live = trains[i].live;
+    for (int j = i + 1; j < nTrains; j++)
+      if (trains[j].line == trains[i].line && strcmp(trains[j].head, trains[i].head) == 0) {
+        if (r.n < 2) r.t[r.n++] = trains[j].mins;
+        shown[j] = true;
+      }
+  }
+  return n;
+}
+
 void refresh() {
   if (!lightOn) return;  // off: no need for train times
   if (WiFi.status() != WL_CONNECTED) { Serial.println("No Wi-Fi yet"); return; }
@@ -91,19 +115,13 @@ void refresh() {
   for (const char *s : STATIONS[st].stops) fetchStop(s);
   std::sort(trains, trains + nTrains, [](const Train &a, const Train &b) { return a.mins < b.mins; });
   Serial.printf("\n%s, next trains:\n", STATIONS[st].name);
-  bool shown[40] = {false};
-  for (int i = 0; i < nTrains; i++) {
-    if (shown[i]) continue;
-    String row = String(trains[i].line) + " Line to " + trains[i].head + ": " + (trains[i].mins == 0 ? "now" : String(trains[i].mins));
-    shown[i] = true;
-    for (int j = i + 1; j < nTrains; j++)
-      if (!shown[j] && trains[j].line == trains[i].line && strcmp(trains[j].head, trains[i].head) == 0) {
-        row += ", " + String(trains[j].mins); shown[j] = true; break;
-      }
-    for (int j = i + 1; j < nTrains; j++)  // later trains in this direction don't get rows of their own
-      if (trains[j].line == trains[i].line && strcmp(trains[j].head, trains[i].head) == 0) shown[j] = true;
-    row += trains[i].live ? " min (live)" : " min (scheduled)";
-    Serial.println(row);
+  Row rows[12];
+  int n = groupRows(rows, 12);
+  for (int i = 0; i < n; i++) {
+    Serial.printf("%c Line to %s: ", rows[i].line, rows[i].head);
+    if (rows[i].t[0] == 0) Serial.print("now"); else Serial.print(rows[i].t[0]);
+    if (rows[i].n > 1) Serial.printf(", %ld", rows[i].t[1]);
+    Serial.println(rows[i].live ? " min (live)" : " min (scheduled)");
   }
   if (!nTrains) Serial.println("No trains in the next 75 minutes.");
 }
@@ -134,6 +152,38 @@ void printPairing() {
   Serial.printf("QR code: %s\n", Matter.getOnboardingQRCodeUrl().c_str());
 }
 
+// What the virtual panel page draws
+void sendState() {
+  JsonDocument d;
+  d["station"] = STATIONS[st].name;
+  d["on"] = lightOn;
+  d["level"] = level;
+  d["inHome"] = Matter.isDeviceCommissioned();
+  d["age"] = (millis() - lastFetch) / 1000;
+  JsonArray arr = d["rows"].to<JsonArray>();
+  Row rows[8];
+  int n = groupRows(rows, 8);
+  for (int i = 0; i < n; i++) {
+    JsonObject o = arr.add<JsonObject>();
+    o["line"] = String(rows[i].line); o["head"] = rows[i].head; o["live"] = rows[i].live;
+    JsonArray t = o["t"].to<JsonArray>();
+    for (int k = 0; k < rows[i].n; k++) t.add(rows[i].t[k]);
+  }
+  String out;
+  serializeJson(d, out);
+  server.send(200, "application/json", out);
+}
+
+void startWebServer() {
+  server.on("/", HTTP_GET, [] { server.send_P(200, "text/html", PANEL_HTML); });
+  server.on("/state.json", HTTP_GET, sendState);
+  server.on("/station", HTTP_POST, [] { pickStation(st + (server.arg("d").toInt() < 0 ? -1 : 1)); sendState(); });
+  server.on("/power", HTTP_POST, [] { light.toggle(); sendState(); });  // Apple Home sees this too
+  server.begin();
+  if (MDNS.begin("linkboard")) MDNS.addService("http", "tcp", 80);
+  Serial.printf("Virtual panel: http://linkboard.local or http://%s\n", WiFi.localIP().toString().c_str());
+}
+
 void setup() {
   // Apple Home support takes most of the fast internal memory. Send anything bigger than 256 bytes (like the HTTPS
   // connection's buffers) to the board's 2 MB of PSRAM instead, so train lookups still have room.
@@ -155,6 +205,8 @@ void setup() {
   for (int i = 0; i < 40 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("."); }
   Serial.println(WiFi.status() == WL_CONNECTED ? " connected" : " couldn't connect (check secrets.h)");
 
+  startWebServer();
+
   light.begin(lightOn, level);
   light.onChange(onLightChange);
   Matter.setVendorName("Link Board");
@@ -169,6 +221,7 @@ void setup() {
 }
 
 void loop() {
+  server.handleClient();
   // Removed from Apple Home (in the Home app)? Restart so it's ready to be added again. Only once it had been added,
   // or it would keep restarting while it waits to be set up.
   static bool wasInHome = false;
