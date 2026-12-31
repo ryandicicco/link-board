@@ -1,6 +1,6 @@
 # Link board for iPhone
 
-A small iOS app that shows the live board full screen. It's a thin shell around the website, so any change pushed to the board shows up in the app on its own. You only reinstall from Xcode when the free install runs out (every 7 days) or when the Swift code in this folder changes, and the app tells you both.
+A small iOS app, called **Link Live** on your Home Screen, that shows the live board full screen. It's a thin shell around the website, so any change pushed to the board shows up in the app on its own. You only reinstall from Xcode when the free install runs out (every 7 days) or when the Swift code in this folder changes, and the app tells you both.
 
 What the app adds over Safari:
 

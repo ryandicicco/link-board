@@ -1,5 +1,5 @@
 {
-  "build": 1,
-  "notes": "First version of the Link Board Android app.",
+  "build": 2,
+  "notes": "The app now shows as Link Live in your app drawer. Nothing else changed.",
   "apk": "https://ryandicicco.github.io/link-board/android/LinkBoard.apk"
 }

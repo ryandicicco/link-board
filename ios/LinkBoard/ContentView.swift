@@ -7,7 +7,7 @@ let versionURL = URL(string: "https://ryandicicco.github.io/link-board/ios-versi
 
 /// Bump this, and "build" in ios-version.json, whenever the Swift code in this folder changes.
 /// When the number online is higher than this one, the app shows a "rebuild in Xcode" banner.
-let shellBuild = 1
+let shellBuild = 2
 
 let wood = Color(red: 0x2a / 255, green: 0x1d / 255, blue: 0x14 / 255)
 let cream = Color(red: 0xf1 / 255, green: 0xdc / 255, blue: 0xbd / 255)

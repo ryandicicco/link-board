@@ -61,11 +61,11 @@ Tap the clock five times in quick succession (no more than about half a second b
 
 ## iPhone app
 
-There's a small iOS app in [`ios/`](ios/) that shows the board full screen, keeps the screen awake properly, and picks up board changes on its own with a simple pull-to-refresh. It installs free from Xcode. See [ios/README.md](ios/README.md).
+There's a small iOS app in [`ios/`](ios/), called **Link Live** on your Home Screen, that shows the board full screen, keeps the screen awake properly, and picks up board changes on its own with a simple pull-to-refresh. It installs free from Xcode. See [ios/README.md](ios/README.md).
 
 ## Android app
 
-There's a matching Android app in [`android/`](android/), with the same full screen board, keep-awake, pull-to-refresh and live board updates. Download [LinkBoard.apk](https://ryandicicco.github.io/link-board/android/LinkBoard.apk) on your phone and open it to install (Android asks you to allow installing from your browser first). It doesn't expire like the free iPhone install. See [android/README.md](android/README.md) for the step-by-step.
+There's a matching Android app in [`android/`](android/), also called **Link Live**, with the same full screen board, keep-awake, pull-to-refresh and live board updates. Download [LinkBoard.apk](https://ryandicicco.github.io/link-board/android/LinkBoard.apk) on your phone and open it to install (Android asks you to allow installing from your browser first). It doesn't expire like the free iPhone install. See [android/README.md](android/README.md) for the step-by-step.
 
 ## Privacy
 
