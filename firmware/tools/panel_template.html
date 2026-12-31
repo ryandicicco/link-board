@@ -59,7 +59,7 @@ function compose(s){
 }
 function draw(s){
   compose(s);
-  const cv=document.getElementById('c'),g=cv.getContext('2d'),cell=cv.width/W,lv=s.on?Math.max(.25,s.level/255):1;
+  const cv=document.getElementById('c'),g=cv.getContext('2d'),cell=cv.width/W,lv=s.on?.4+.6*Math.sqrt(s.level/255):1; /* eyes see LED dimming on a curve: 20% in Home still looks fairly bright */
   g.fillStyle='#07080b';g.fillRect(0,0,cv.width,cv.height);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=px[y*W+x];g.beginPath();g.arc(x*cell+cell/2,y*cell+cell/2,cell*.38,0,7);
     if(c){const [r,gg,b]=dimc(c,lv);g.fillStyle=`rgb(${r},${gg},${b})`;g.shadowColor=g.fillStyle;g.shadowBlur=cell*.9}else{g.fillStyle='#14161b';g.shadowBlur=0}
